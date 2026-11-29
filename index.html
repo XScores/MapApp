@@ -977,7 +977,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
      one smaller size so none competes visually with campsites. */
   .poi-marker-icon{background:none; border:none;}
   .poi-marker-inner{display:flex; align-items:center; justify-content:center; border-radius:50%;
-    color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.5); border:2px solid rgba(255,255,255,.85);}
+    color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.55); border:3px solid #fff;}
   .poi-popup{font-size:13px; min-width:140px;}
   .poi-popup strong{display:block; font-size:14px; margin-bottom:2px;}
   .poi-popup-type, .poi-popup-brand{color:var(--text-mute); font-size:12px; margin-top:1px; text-transform:capitalize;}
@@ -985,6 +985,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .poi-popup-save-btn{margin-top:8px; width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--border);
     background:var(--surface); color:var(--text); font-size:12px; cursor:pointer;}
   .poi-popup-save-btn:hover{background:var(--surface-2);}
+  .poi-popup-route-btn{margin-top:6px; width:100%; padding:6px 8px; border-radius:6px; border:1px solid #0ea5e9;
+    background:#0ea5e9; color:#fff; font-size:12px; font-weight:600; cursor:pointer;}
+  .poi-popup-route-btn:hover{background:#0284c7; border-color:#0284c7;}
   .layers-hint.hidden{display:none;}
   /* A small "?" in a circle beside an option: tap it to read what the option does. */
   .places-option-row{display:flex; align-items:center; gap:6px;}
@@ -2713,6 +2716,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-apple .poi-popup-type, html.ui-apple .poi-popup-brand{font-size:15px;}
   html.ui-apple .poi-popup-website a{font-size:15px;}
   html.ui-apple .poi-popup-save-btn{font-size:15px;}
+  html.ui-apple .poi-popup-route-btn{font-size:15px;}
   html.ui-apple .info-help-btn{font-size:15px;}
   html.ui-apple .owm-key-saved{font-size:13px;}
   html.ui-apple .owm-key-saved button{font-size:13px;}
@@ -82109,7 +82113,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "648";
+  const APP_VERSION = "650";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -88251,24 +88255,30 @@ return maplibregl$1;
   // high-priority and load at broad zoom levels; secondary categories
   // only load once zoomed in far enough to be genuinely useful, both to
   // keep the map legible and to avoid a huge, slow query over a wide area.
-  const POI_MIN_ZOOM_PRIMARY = 9;
-  const POI_MIN_ZOOM_SECONDARY = 11;
+  const POI_MIN_ZOOM_PRIMARY = 8;
+  const POI_MIN_ZOOM_SECONDARY = 10;
 
   let poiDiscoveryEnabled = false;
   let poiFetchDebounce = null;
   let poiFetchAbortController = null;
   let poiCategoryEnabled = { campsite: true, gas: true, attraction: true, historic: true, viewpointRest: true };
+  let poiFocusHideWaypoints = false; // while a POI category jump is in focus, saved waypoint pins are hidden from the map (not the list) so the POI pins stand out
+  let poiFocusKeepWaypointId = null; // the navigation destination's waypoint, if it is one -- its pin stays while the rest hide
 
   function poiCategoryLabel(category) {
     return { campsite: "campsite", gas: "gas station", attraction: "attraction", historic: "historic site", viewpointRest: "viewpoint/rest stop" }[category] || "point of interest";
   }
+  // Deliberately large: the map tiles draw their own tiny POI glyphs
+  // (a ~10px fuel pump for a gas station), so our pins have to dominate
+  // them to be spottable at a glance, driving or zoomed out. They are
+  // fixed-pixel divIcons, so they stay this size on screen at any zoom.
   function poiIconConfigFor(category) {
     return {
-      campsite: { icon: "tent", color: "#22c55e", size: 30 },
-      gas: { icon: "fuel", color: "#f97316", size: 24 },
-      attraction: { icon: "sparkles", color: "#a855f7", size: 24 },
-      historic: { icon: "landmark", color: "#78716c", size: 24 },
-      viewpointRest: { icon: "binoculars", color: "#0ea5e9", size: 24 }
+      campsite: { icon: "tent", color: "#22c55e", size: 40 },
+      gas: { icon: "fuel", color: "#f97316", size: 40 },
+      attraction: { icon: "sparkles", color: "#a855f7", size: 36 },
+      historic: { icon: "landmark", color: "#78716c", size: 36 },
+      viewpointRest: { icon: "binoculars", color: "#0ea5e9", size: 36 }
     }[category];
   }
   function poiDivIconFor(category) {
@@ -88302,7 +88312,8 @@ return maplibregl$1;
     if (typeLabel && typeof typeLabel === "string") html += '<div class="poi-popup-type">' + escapeHtml(typeLabel.replace(/_/g, " ")) + '</div>';
     if (brand) html += '<div class="poi-popup-brand">' + escapeHtml(brand) + '</div>';
     if (website && /^https?:\/\//i.test(website)) html += '<div class="poi-popup-website"><a href="' + escapeHtml(website) + '" target="_blank" rel="noopener">Website</a></div>';
-    html += '<button type="button" class="poi-popup-save-btn" data-action="save-poi-as-waypoint">Save as waypoint</button></div>';
+    html += '<button type="button" class="poi-popup-save-btn" data-action="save-poi-as-waypoint">Save as waypoint</button>';
+    html += '<button type="button" class="poi-popup-route-btn" data-action="add-poi-to-route">Add to route</button></div>';
     return html;
   }
   function buildOverpassPoiQuery(bounds, includeSecondary) {
@@ -88425,11 +88436,21 @@ return maplibregl$1;
     if (!saveBtn) return;
     const marker = e.popup._source;
     saveBtn.addEventListener("click", () => savePoiAsWaypoint(marker));
+    const routeBtn = popupEl.querySelector('[data-action="add-poi-to-route"]');
+    if (routeBtn) {
+      routeBtn.style.display = navActive ? "" : "none"; // only offered while a route is in progress
+      routeBtn.addEventListener("click", () => addPoiStopToRoute(marker));
+    }
   });
   poiDiscoveryToggle.addEventListener("change", () => {
     poiDiscoveryEnabled = poiDiscoveryToggle.checked;
     if (poiDiscoveryEnabled) fetchAndRenderPois();
-    else applyPoiCategoryVisibility(); // hides every category layer without discarding cached markers
+    else {
+      applyPoiCategoryVisibility(); // hides every category layer without discarding cached markers
+      poiFocusHideWaypoints = false;
+      poiFocusKeepWaypointId = null;
+      refreshAllWaypointMarkerVisibility(); // waypoints come back once POI focus ends
+    }
   });
   [
     [poiCampsitesToggle, "campsite"], [poiGasToggle, "gas"], [poiAttractionsToggle, "attraction"],
@@ -88493,6 +88514,9 @@ return maplibregl$1;
     poiViewpointRestToggle.checked = category === "viewpointRest";
     poiDiscoveryToggle.checked = true;
     poiDiscoveryEnabled = true;
+    poiFocusHideWaypoints = true;
+    poiFocusKeepWaypointId = findNavDestinationWaypointId();
+    refreshAllWaypointMarkerVisibility();
     // Primary categories (campsites) are sparser and benefit from a wider
     // view; secondary ones (gas, attractions, historic) are denser, so a
     // closer zoom keeps results legible instead of cluttered -- both
@@ -88508,7 +88532,7 @@ return maplibregl$1;
       map.setView(center, targetZoom, { animate: false });
       applyPoiCategoryVisibility();
       fetchAndRenderPois();
-      showToast("Showing nearby " + label + ".");
+      showToast("Showing nearby " + label + (poiFocusHideWaypoints ? ". Waypoints hidden." : "."));
     };
     // Show results at the map's current view right away -- the user is
     // already looking at the area they care about, and waiting on a GPS
@@ -90359,7 +90383,7 @@ return maplibregl$1;
     // Waypoints without a region tag are the user's own existing,
     // pre-region-feature saves -- treated as "personal" by default so
     // nothing they already had disappears because of this new toggle.
-    if (regionVisibility[wp.region || "personal"] !== false) marker.addTo(map);
+    if (regionVisibility[wp.region || "personal"] !== false && !(poiFocusHideWaypoints && wp.id !== poiFocusKeepWaypointId)) marker.addTo(map);
     marker.on("click", (e) => {
       // A marker's click doesn't bubble up to the map's own click handler
       // in Leaflet, so measuring has to be checked here too -- otherwise
@@ -95697,8 +95721,11 @@ return maplibregl$1;
     8: "Keep left", 9: "Keep right", 10: "Make a U-turn", 11: "Make a U-turn", 12: "Make a U-turn", 15: "Make a U-turn", 17: "Take the exit on the left", 18: "Take the exit on the right" };
   function ordinalWord(n) { return ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"][n] || (n + "th"); }
   function pathLengthMeters(latlngs) { let d = 0; for (let i = 1; i < latlngs.length; i++) d += haversineMeters(latlngs[i - 1][0], latlngs[i - 1][1], latlngs[i][0], latlngs[i][1]); return d; }
-  async function fetchBrouterBikeRoute(fromPoint, toPoint) {
-    const url = BROUTER_URL + "?lonlats=" + fromPoint.lng + "," + fromPoint.lat + "|" + toPoint.lng + "," + toPoint.lat + "&profile=trekking&alternativeidx=0&format=geojson&timode=1";
+  async function fetchBrouterBikeRoute(fromPoint, toPoint, viaPoint) {
+    const lonlats = viaPoint
+      ? fromPoint.lng + "," + fromPoint.lat + "|" + viaPoint.lng + "," + viaPoint.lat + "|" + toPoint.lng + "," + toPoint.lat
+      : fromPoint.lng + "," + fromPoint.lat + "|" + toPoint.lng + "," + toPoint.lat;
+    const url = BROUTER_URL + "?lonlats=" + lonlats + "&profile=trekking&alternativeidx=0&format=geojson&timode=1";
     const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 12000);
     try {
       const res = await fetch(url, { signal: ctrl.signal });
@@ -95722,19 +95749,26 @@ return maplibregl$1;
       return { distanceMeters: dist, durationSeconds: +props["total-time"] || dist / 4.2, latlngs, steps, source: "brouter" };
     } finally { clearTimeout(timer); }
   }
-  async function fetchDirectionsRoute(fromPoint, toPoint, profile) {
+  async function fetchDirectionsRoute(fromPoint, toPoint, profile, viaPoint) {
     if (profile === "cycling") {
-      try { const r = await fetchBrouterBikeRoute(fromPoint, toPoint); if (r) return r; } catch (e) { /* fall back below */ }
-      const r = await fetchOsrmDirectionsRoute(fromPoint, toPoint, profile);
+      try { const r = await fetchBrouterBikeRoute(fromPoint, toPoint, viaPoint); if (r) return r; } catch (e) { /* fall back below */ }
+      const r = await fetchOsrmDirectionsRoute(fromPoint, toPoint, profile, viaPoint);
       if (r) r.source = "osrm-fallback";
       return r;
     }
-    const r = await fetchOsrmDirectionsRoute(fromPoint, toPoint, profile);
+    const r = await fetchOsrmDirectionsRoute(fromPoint, toPoint, profile, viaPoint);
     if (r) r.source = "osrm";
     return r;
   }
-  async function fetchOsrmDirectionsRoute(fromPoint, toPoint, profile) {
-    const coords = fromPoint.lng + "," + fromPoint.lat + ";" + toPoint.lng + "," + toPoint.lat;
+  async function fetchOsrmDirectionsRoute(fromPoint, toPoint, profile, viaPoint) {
+    const coords = viaPoint
+      ? fromPoint.lng + "," + fromPoint.lat + ";" + viaPoint.lng + "," + viaPoint.lat + ";" + toPoint.lng + "," + toPoint.lat
+      : fromPoint.lng + "," + fromPoint.lat + ";" + toPoint.lng + "," + toPoint.lat;
+    // A via point's leg ends with an "arrive" -- that is a stop on the
+    // way, not the destination, so its instruction reads "Stop at ..."
+    // instead of "You have arrived at your destination" (which would
+    // otherwise be spoken as the next instruction on reaching the stop).
+    const viaStopLabel = viaPoint ? (viaPoint.label || "your stop") : null;
     const prefix = OSRM_MODE_PREFIXES[profile] || "routed-car";
     const url = "https://routing.openstreetmap.de/" + prefix + "/route/v1/driving/" + coords + "?overview=full&geometries=geojson&steps=true";
     const res = await fetch(url);
@@ -95747,11 +95781,16 @@ return maplibregl$1;
     // route, but this stays correct if that ever changes) into the flat
     // list Start Route's live guidance walks through one at a time.
     const steps = [];
-    (route.legs || []).forEach((leg) => {
-      (leg.steps || []).forEach((step) => {
+    const legs = route.legs || [];
+    legs.forEach((leg, legIdx) => {
+      (leg.steps || []).forEach((step, stepIdx) => {
         const loc = step.maneuver && step.maneuver.location;
         if (!loc) return;
-        steps.push({ instruction: buildStepInstruction(step), lat: loc[1], lng: loc[0], distanceMeters: step.distance });
+        let instruction = buildStepInstruction(step);
+        const isViaStop = viaStopLabel && legIdx < legs.length - 1 && stepIdx === (leg.steps || []).length - 1 &&
+          step.maneuver && step.maneuver.type === "arrive";
+        if (isViaStop) instruction = "Stop at " + viaStopLabel;
+        steps.push({ instruction, lat: loc[1], lng: loc[0], distanceMeters: step.distance });
       });
     });
     return {
@@ -96012,6 +96051,8 @@ return maplibregl$1;
     // other.
     drawNavGuide(p.latlngs);
     navDestination = { lat: p.toLat, lng: p.toLng, label: p.toLabel };
+    poiFocusKeepWaypointId = findNavDestinationWaypointId();
+    if (poiFocusHideWaypoints) refreshAllWaypointMarkerVisibility(); // the destination pin comes back into view
     navProfile = p.profile || "driving";
     navOffCount = 0; navLastReroute = 0; navRerouting = false;
     // 2. Zoom right in on where you are (the route starts at your current location), kept in the open map below the bars
@@ -96053,6 +96094,45 @@ return maplibregl$1;
      preferred), and replaces the line and the turn instructions. At most every 15 s, so a GPS wobble or
      a short detour doesn't set off a flurry; if it fails, the old route stays and it tries again later. */
   let navDestination = null, navProfile = "driving", navOffCount = 0, navLastReroute = 0, navRerouting = false;
+  let navViaPoint = null; // a POI added as a stop on the way to navDestination -- the route goes via it, the destination stays
+  // The saved waypoint the active navigation destination is, if it is
+  // one -- matched by coordinates, since navDestination carries no id.
+  function findNavDestinationWaypointId() {
+    if (!navDestination) return null;
+    const w = waypoints.find((x) => !x.isStoryEntry && typeof x.lat === "number" && typeof x.lng === "number" &&
+      Math.abs(x.lat - navDestination.lat) < 0.0002 && Math.abs(x.lng - navDestination.lng) < 0.0002);
+    return w ? w.id : null;
+  }
+  // Adds a POI pin as a stop on the route already in progress: the route
+  // is recalculated from where you are, via the POI, to the original
+  // destination -- the destination stays, the route is not cancelled.
+  async function addPoiStopToRoute(marker) {
+    if (!navActive || !navDestination) return;
+    const tags = marker._poiTags || {};
+    const latlng = marker.getLatLng();
+    const name = tags.name || ("Unnamed " + poiCategoryLabel(marker._poiCategory));
+    const via = { lat: latlng.lat, lng: latlng.lng, label: name };
+    const last = ridePoints.length > 0 ? ridePoints[ridePoints.length - 1] : null;
+    const here = last ? { lat: last.lat, lng: last.lng } : { lat: map.getCenter().lat, lng: map.getCenter().lng };
+    navViaPoint = via;
+    showToast("Adding " + name + " to your route\u2026");
+    try {
+      const r = await fetchDirectionsRoute(here, navDestination, navProfile, via);
+      if (!navActive) return; // navigation was stopped while the route was fetching
+      if (!r || !r.latlngs || r.latlngs.length < 2) throw new Error("no route");
+      drawNavGuide(r.latlngs);
+      navSteps = r.steps || [];
+      navStepIndex = 0;
+      navAnnouncedUpcoming = false;
+      const next = navSteps[navStepIndex];
+      if (next) { speakNav(next.instruction); updateNavHudText(next.instruction, null); }
+      showToast(name + " added to your route.");
+      marker.closePopup();
+    } catch (e) {
+      navViaPoint = null;
+      showToast("Couldn't add " + name + " to the route.");
+    }
+  }
   const NAV_OFF_ROUTE_METERS = 40, NAV_REROUTE_GAP_MS = 15000;
   function distanceToRouteMeters(lat, lng, latlngs) {
     const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;
@@ -96079,7 +96159,7 @@ return maplibregl$1;
     speakNav("Recalculating");
     updateNavHudText("Recalculating\u2026", null);
     try {
-      const r = await fetchDirectionsRoute({ lat, lng }, navDestination, navProfile);
+      const r = await fetchDirectionsRoute({ lat, lng }, navDestination, navProfile, navViaPoint);
       if (!navActive) return;
       if (!r || !r.latlngs || r.latlngs.length < 2) throw new Error("no route");
       drawNavGuide(r.latlngs);
@@ -96098,7 +96178,7 @@ return maplibregl$1;
     navActive = false;
     navSteps = [];
     navStepIndex = 0;
-    navDestination = null; navRouteLatLngs = [];
+    navDestination = null; navRouteLatLngs = []; navViaPoint = null;
     navHud.classList.add("hidden");
   }
   navHudStopBtn.addEventListener("click", () => {
@@ -96125,6 +96205,7 @@ return maplibregl$1;
         speakNav("You have arrived at your destination.");
         updateNavHudText("You have arrived", null);
         navActive = false;
+        navViaPoint = null;
         return;
       }
       const next = navSteps[navStepIndex];
@@ -104070,7 +104151,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
       if ((w.region || "personal") === want) return;
       w.region = want; n++;
       const m = markers[w.id];
-      if (m) { const show = regionShown(want) && !isWaypointEffectivelyHidden(w); if (show && !map.hasLayer(m)) m.addTo(map); else if (!show && map.hasLayer(m)) map.removeLayer(m); }
+      if (m) { const show = regionShown(want) && !isWaypointEffectivelyHidden(w) && !(poiFocusHideWaypoints && w.id !== poiFocusKeepWaypointId); if (show && !map.hasLayer(m)) m.addTo(map); else if (!show && map.hasLayer(m)) map.removeLayer(m); }
     });
     return n;
   }
@@ -104089,7 +104170,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   function refreshAllWaypointMarkerVisibility() {
     waypoints.forEach((wp) => {
       if (wp.isStoryEntry) return; // never has a marker to begin with -- see addSavedMarker
-      const shouldHide = isWaypointEffectivelyHidden(wp);
+      const shouldHide = isWaypointEffectivelyHidden(wp) || (poiFocusHideWaypoints && wp.id !== poiFocusKeepWaypointId);
       const hasMarker = !!markers[wp.id];
       if (shouldHide && hasMarker) { map.removeLayer(markers[wp.id]); delete markers[wp.id]; }
       else if (!shouldHide && !hasMarker) { addSavedMarker(wp); }
