@@ -926,6 +926,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .check-photo-fail-item:hover .check-photo-fail-label{color:var(--text);}
   .layers-two-col{display:flex; gap:20px;}
   .layers-two-col > div{flex:1; min-width:0;}
+  .base-map-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:2px 14px;}
+  .weather-row{display:grid; grid-template-columns:repeat(3, max-content); justify-content:space-between;}
+  .weather-row .layers-option{gap:6px; padding-left:0; padding-right:0;}
   .weather-snapshot{border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:8px;}
   .weather-snapshot-toggle{padding:2px 0;}
   .weather-snapshot-summary{display:flex; align-items:center; gap:8px; color:var(--text);}
@@ -1977,6 +1980,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .folder-remove-select-mode .folder-accordion-body .card{cursor:pointer;}
 
   .folder-picker-list{display:flex; flex-direction:column; gap:6px; max-height:340px; overflow-y:auto;}
+  .folder-picker-list.hidden{display:none;}
   .folder-picker-row{display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer;
     background:rgba(30,41,59,.6); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:13.5px;}
   .folder-picker-row:hover{border-color:rgba(var(--accent-rgb),.35);}
@@ -2690,8 +2694,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
      Subheadline 15, Body 17), mapped from the app's own sizes so the hierarchy is kept. The
      hand-written Apple rules after this take precedence. */
   html.ui-apple .map-drop-hint{font-size:17px;}
-  html.ui-apple .search-box input, html.ui-apple .search-box textarea.search-input{font-size:17px;}
-  html.ui-apple .search-box textarea.search-input{line-height:1.29;} /* one line the same height as before */
+  html.ui-apple .search-box input, html.ui-apple .search-box textarea.search-input{font-size:14px;}
   html.ui-apple .search-result-row{font-size:17px;}
   html.ui-apple .search-result-tag{font-size:11px;}
   html.ui-apple .search-result-detail{font-size:13px;}
@@ -2704,7 +2707,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-apple .weather-snapshot-desc{font-size:17px;}
   html.ui-apple .weather-snapshot-date{font-size:15px;}
   html.ui-apple .weather-snapshot-sun{font-size:15px;}
-  html.ui-apple .layers-option{font-size:17px;}
+  html.ui-apple .layers-option{font-size:13px;}
   html.ui-apple .owm-key-row input{font-size:15px;}
   html.ui-apple .owm-key-row button{font-size:13px;}
   html.ui-apple .layers-hint{font-size:13px;}
@@ -2939,15 +2942,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     background:rgba(0,0,0,.86); -webkit-backdrop-filter:blur(20px) saturate(160%); backdrop-filter:blur(20px) saturate(160%);
     border-color:rgba(255,255,255,.3); color:#fff; box-shadow:0 4px 16px rgba(0,0,0,.25); color-scheme:dark;}
   html.ui-apple :is(.btn-icon, .zoom-slider-control, .map-scale, .map-compass, .hud){border:1px solid rgba(255,255,255,.3);}
-  html.ui-apple .search-box{border:1px solid rgba(255,255,255,.45);}
-  html.ui-apple .btn-icon{border-radius:14px;}
-  html.ui-apple .search-box, html.ui-apple .zoom-slider-control, html.ui-apple .map-scale{border-radius:12px;}
+  html.ui-apple .zoom-slider-control, html.ui-apple .map-scale{border-radius:12px;}
   html.ui-apple :is(.ride-hud, .measure-hud, .measure-edit-banner, .paper-wiz-hud, .point-edit-toolbar, .sync-suggestion-banner, .voice-capture-panel, .places-help) .btn-secondary{background:rgba(120,120,128,.32); color:#fff; border-color:transparent;}
   /* Active states keep the black base under their tint, so icons stay clear over the map */
-  html.ui-apple .btn-icon.layers-toggle.active{background:linear-gradient(rgba(100,210,255,.24), rgba(100,210,255,.24)), rgba(0,0,0,.86); border-color:rgba(100,210,255,.75);}
-  html.ui-apple .btn-icon.home-btn.picking{background:linear-gradient(rgba(64,156,255,.24), rgba(64,156,255,.24)), rgba(0,0,0,.86); border-color:rgba(64,156,255,.75); color:#409cff;}
-  html.ui-apple .btn-icon:hover{background:rgba(28,28,30,.92);}
-  html.ui-apple .btn-icon:active{background:rgba(44,44,46,.95);}
   /* Panels: iOS grouped background with white rows */
   html.ui-apple .panel, html.ui-apple .layers-panel{background:rgba(242,242,247,.97); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%); border-color:#c6c6c8; color:#000;}
   /* Buttons: filled blue primary, tinted secondary, 44 pt tall */
@@ -2986,12 +2983,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-apple .directions-mode-btn.active{background:#ffffff; color:#000; box-shadow:0 3px 8px rgba(0,0,0,.12); outline:2px solid #0066cc; outline-offset:-2px;}
   html.ui-apple .directions-mode-btn.active small{color:#3c3c43;}
   /* On/off: iOS switches (accessible green) */
-  html.ui-apple .layers-option input[type="checkbox"]{-webkit-appearance:none; appearance:none; width:51px; height:31px; border-radius:31px; background:#e9e9eb; border:1px solid #86868b;
+  html.ui-apple .layers-option input[type="checkbox"]{-webkit-appearance:none; appearance:none; width:52px; height:31px; border-radius:31px; background:#e9e9eb; border:1px solid #86868b;
     position:relative; cursor:pointer; transition:background .2s; flex-shrink:0; margin:0; box-sizing:border-box;}
   html.ui-apple .layers-option input[type="checkbox"]::before{content:""; position:absolute; top:1px; left:1px; width:27px; height:27px; border-radius:50%; background:#fff;
     box-shadow:0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition:transform .2s;}
   html.ui-apple .layers-option input[type="checkbox"]:checked{background:#248a3d; border-color:#248a3d;}
-  html.ui-apple .layers-option input[type="checkbox"]:checked::before{transform:translateX(20px);}
+  html.ui-apple .layers-option input[type="checkbox"]:checked::before{transform:translateX(21px);}
   html.ui-apple .layers-option{min-height:44px;}
   /* Day timeline: stops as light tints of the day colour; short trips keep a warning orange */
   html.ui-apple .day-tl-block.stop{background:color-mix(in srgb, var(--day) 14%, #ffffff); color:#000;}
@@ -3158,12 +3155,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     color:#23272b;
   }
   /* Floating controls: chrome discs and steel pills */
-  html.ui-google .btn-icon{background:radial-gradient(circle at 35% 30%, #ffffff 0%, #e9e9e9 32%, #cbcbcb 62%, #a9a9a9 88%, #989898 100%); border:1px solid #9a9ea3; border-radius:16px; color:#2b2f33; box-shadow:0 1px 3px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);}
+  html.ui-google .btn-icon, html.ui-apple .btn-icon{background:radial-gradient(circle at 35% 30%, #ffffff 0%, #e9e9e9 32%, #cbcbcb 62%, #a9a9a9 88%, #989898 100%); border:1px solid #9a9ea3; border-radius:16px; color:#2b2f33; box-shadow:0 1px 3px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);}
   /* Selected Layers button: keep the chrome disc, mark it with a blue
      border and a blue glow -- never transparent (the base rule's 10%
      cyan wash let the map show through). */
-  html.ui-google .btn-icon.layers-toggle.active{background:radial-gradient(circle at 35% 30%, #ffffff 0%, #e9e9e9 32%, #cbcbcb 62%, #a9a9a9 88%, #989898 100%); border-color:#1f5c8a; box-shadow:0 0 0 3px rgba(53,117,174,.45), 0 0 16px rgba(53,117,174,.55), 0 1px 3px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);}
-  html.ui-google .search-box{background:linear-gradient(180deg, #fbfbfb, #e3e3e3); border:1px solid #9a9ea3; border-radius:28px; padding:12px 16px; color:#23272b; box-shadow:0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.85);}
+  html.ui-google .btn-icon.layers-toggle.active, html.ui-apple .btn-icon.layers-toggle.active{background:radial-gradient(circle at 35% 30%, #ffffff 0%, #e9e9e9 32%, #cbcbcb 62%, #a9a9a9 88%, #989898 100%); border-color:#1f5c8a; box-shadow:0 0 0 3px rgba(53,117,174,.45), 0 0 16px rgba(53,117,174,.55), 0 1px 3px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);}
+  html.ui-google .search-box, html.ui-apple .search-box{--text:#23272b; --text-mute:#4a4f55; background:linear-gradient(180deg, #fbfbfb, #e3e3e3); border:1px solid #9a9ea3; border-radius:28px; padding:12px 16px; color:#23272b; box-shadow:0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.85);}
   html.ui-google .zoom-slider-control, html.ui-google .map-scale{background:linear-gradient(180deg, #f4f4f4, #dcdcdc); border:1px solid #9a9ea3; border-radius:16px; color:#23272b; box-shadow:0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.85);}
   html.ui-google .panel, html.ui-google .layers-panel{
     background:
@@ -3390,9 +3387,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <button class="icon-btn" id="layersPanelCloseBtn" data-icon="x" data-icon-size="16"></button>
         </div>
         <div class="layers-panel-body" id="layersViewMain">
-        <div class="layers-section layers-two-col">
-          <div>
-            <p class="layers-section-title">Base map</p>
+        <div class="layers-section">
+          <p class="layers-section-title">Base map</p>
+          <div class="base-map-grid">
             <label class="layers-option"><input type="radio" name="baseLayer" value="street" /><span>Street</span></label>
             <label class="layers-option"><input type="radio" name="baseLayer" value="satellite" /><span>Satellite</span></label>
             <label class="layers-option"><input type="radio" name="baseLayer" value="terrain" /><span>Terrain</span></label>
@@ -3400,11 +3397,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <label class="layers-option"><input type="radio" name="baseLayer" value="landscape" /><span>Landscape</span></label>
             <label class="layers-option"><input type="radio" name="baseLayer" value="mobileAtlas" /><span>Mobile Atlas</span></label>
           </div>
-          <div>
-            <p class="layers-section-title">Live weather</p>
-            <label class="layers-option"><input type="checkbox" id="wxPrecip" /><span class="live-dot"></span><span>Precipitation radar</span></label>
-            <label class="layers-option"><input type="checkbox" id="wxClouds" /><span class="swatch" style="background:#94a3b8"></span><span>Cloud cover</span></label>
-            <label class="layers-option"><input type="checkbox" id="wxTemp" /><span class="swatch" style="background:#f87171"></span><span>Temperature</span></label>
+        </div>
+        <div class="layers-section">
+          <p class="layers-section-title">Live weather</p>
+          <div class="weather-row">
+            <label class="layers-option"><input type="checkbox" id="wxPrecip" /><span>Precipitation</span></label>
+            <label class="layers-option"><input type="checkbox" id="wxClouds" /><span>Cloud cover</span></label>
+            <label class="layers-option"><input type="checkbox" id="wxTemp" /><span>Temperature</span></label>
           </div>
         </div>
         <div class="layers-section">
@@ -3419,18 +3418,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </div>
         <div class="layers-section">
           <p class="layers-section-title">Nearby POIs</p>
-          <label class="layers-option"><input type="checkbox" id="poiDiscoveryToggle" /><span>Show nearby points of interest</span></label>
           <p class="layers-hint">Fetches campsites and road-tripping points of interest from OpenStreetMap for whatever area is currently on screen, refetching as you pan or zoom. Requires an internet connection.</p>
           <label class="field-label" style="margin-top:10px;">Jump to a category near me</label>
           <button type="button" class="import-target-folder-btn" id="poiQuickJumpBtn" style="margin-bottom:10px;">
             <span class="icon" data-icon="crosshair" data-icon-size="15"></span><span>Choose a category…</span><span class="icon" data-icon="chevronDown" data-icon-size="14"></span>
           </button>
           <div class="folder-picker-list hidden" id="poiQuickJumpList" style="margin-bottom:10px;"></div>
-          <label class="layers-option"><input type="checkbox" id="poiCampsitesToggle" checked /><span class="swatch" style="background:#22c55e"></span><span>Campsites</span></label>
-          <label class="layers-option"><input type="checkbox" id="poiGasToggle" checked /><span class="swatch" style="background:#f97316"></span><span>Gas stations (zoom in to load)</span></label>
-          <label class="layers-option"><input type="checkbox" id="poiAttractionsToggle" checked /><span class="swatch" style="background:#a855f7"></span><span>Attractions &amp; sightseeing (zoom in to load)</span></label>
-          <label class="layers-option"><input type="checkbox" id="poiHistoricToggle" checked /><span class="swatch" style="background:#78716c"></span><span>Historic sites (zoom in to load)</span></label>
-          <label class="layers-option"><input type="checkbox" id="poiViewpointRestToggle" checked /><span class="swatch" style="background:#0ea5e9"></span><span>Viewpoints &amp; rest stops</span></label>
         </div>
         </div>
         <div class="layers-panel-body hidden" id="layersViewOffline">
@@ -82113,7 +82106,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "650";
+  const APP_VERSION = "658";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -82970,12 +82963,6 @@ return maplibregl$1;
   const precisionHexToggle = el("precisionHexToggle");
   const precisionHexMaxZoomOnlyToggle = el("precisionHexMaxZoomOnlyToggle");
   const res1HexToggle = el("res1HexToggle");
-  const poiDiscoveryToggle = el("poiDiscoveryToggle");
-  const poiCampsitesToggle = el("poiCampsitesToggle");
-  const poiGasToggle = el("poiGasToggle");
-  const poiAttractionsToggle = el("poiAttractionsToggle");
-  const poiHistoricToggle = el("poiHistoricToggle");
-  const poiViewpointRestToggle = el("poiViewpointRestToggle");
   const poiQuickJumpBtn = el("poiQuickJumpBtn");
   const poiQuickJumpList = el("poiQuickJumpList");
   const res1ShowIndexToggle = el("res1ShowIndexToggle");
@@ -88258,8 +88245,9 @@ return maplibregl$1;
   const POI_MIN_ZOOM_PRIMARY = 8;
   const POI_MIN_ZOOM_SECONDARY = 10;
 
-  let poiDiscoveryEnabled = false;
+  let poiDiscoveryEnabled = true; // points of interest always show by default -- there is no toggle; the place server answering is the only gate
   let poiFetchDebounce = null;
+  let poiFetchGen = 0; // a newer fetch bumps this; a scheduled retry skips itself when it no longer matches, so it can never overwrite fresh results
   let poiFetchAbortController = null;
   let poiCategoryEnabled = { campsite: true, gas: true, attraction: true, historic: true, viewpointRest: true };
   let poiFocusHideWaypoints = false; // while a POI category jump is in focus, saved waypoint pins are hidden from the map (not the list) so the POI pins stand out
@@ -88367,7 +88355,9 @@ return maplibregl$1;
       else if (!shouldShow && map.hasLayer(layer)) map.removeLayer(layer);
     });
   }
-  async function fetchAndRenderPois() {
+  async function fetchAndRenderPois(retryCount) {
+    retryCount = retryCount || 0;
+    const gen = ++poiFetchGen; // this attempt's generation; a retry only runs while it is still the latest
     clearTimeout(poiFetchDebounce); // a setView just fired moveend and queued a duplicate fetch; this direct call is the one that runs
     if (!poiDiscoveryEnabled) return;
     if (map.getZoom() < POI_MIN_ZOOM_PRIMARY) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return; }
@@ -88379,7 +88369,7 @@ return maplibregl$1;
     const signal = poiFetchAbortController.signal, servers = overpassEndpoints();
     // The main OpenStreetMap place server first (or whichever answered last), then its mirrors.
     for (let k = 0; k < servers.length && !data; k++) {
-      const idx = (overpassEndpoints.preferred + k) % servers.length;
+      const idx = ((overpassEndpoints.preferred || 0) + k) % servers.length;
       try {
         const resp = await fetch(servers[idx], { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal });
         if (!resp.ok) throw new Error("Overpass returned " + resp.status);
@@ -88390,7 +88380,24 @@ return maplibregl$1;
         console.warn("[poi-discovery] place server " + (idx + 1) + " failed:", e && e.message);
       }
     }
-    if (!data) { showToast("Couldn't load nearby points of interest right now."); return; }
+    if (!data) {
+      // Every place server failed -- usually the main one answering 502
+      // "at capacity" while the mirrors are slow. That is transient, so
+      // try the whole rotation again (the backoff the server asks for)
+      // instead of giving up and leaving the map with only the tiles'
+      // own tiny glyphs. Only the failure toast appears, after the
+      // retries are spent, so the user is not told it failed while a
+      // retry is still in flight.
+      if (retryCount < 2) {
+        const delayMs = (retryCount + 1) * 4000;
+        setTimeout(() => {
+          if (gen === poiFetchGen && poiDiscoveryEnabled) fetchAndRenderPois(retryCount + 1);
+        }, delayMs);
+        return;
+      }
+      showToast("Couldn't load nearby points of interest right now.");
+      return;
+    }
     renderPoiElements((data && data.elements) || []);
   }
   function schedulePoiFetch() {
@@ -88442,25 +88449,6 @@ return maplibregl$1;
       routeBtn.addEventListener("click", () => addPoiStopToRoute(marker));
     }
   });
-  poiDiscoveryToggle.addEventListener("change", () => {
-    poiDiscoveryEnabled = poiDiscoveryToggle.checked;
-    if (poiDiscoveryEnabled) fetchAndRenderPois();
-    else {
-      applyPoiCategoryVisibility(); // hides every category layer without discarding cached markers
-      poiFocusHideWaypoints = false;
-      poiFocusKeepWaypointId = null;
-      refreshAllWaypointMarkerVisibility(); // waypoints come back once POI focus ends
-    }
-  });
-  [
-    [poiCampsitesToggle, "campsite"], [poiGasToggle, "gas"], [poiAttractionsToggle, "attraction"],
-    [poiHistoricToggle, "historic"], [poiViewpointRestToggle, "viewpointRest"]
-  ].forEach(([toggleEl, category]) => {
-    toggleEl.addEventListener("change", () => {
-      poiCategoryEnabled[category] = toggleEl.checked;
-      applyPoiCategoryVisibility();
-    });
-  });
 
   // Quick-jump dropdown: a labeled shortcut (icon + name per row, matching
   // the actual marker styling) that isolates ONE category and jumps there,
@@ -88471,12 +88459,15 @@ return maplibregl$1;
   // which specific gas station (say) someone actually wants.
   const POI_QUICK_JUMP_CATEGORIES = ["campsite", "gas", "attraction", "historic", "viewpointRest"];
   function renderPoiQuickJumpList() {
-    poiQuickJumpList.innerHTML = POI_QUICK_JUMP_CATEGORIES.map((category) => {
+    const showAllRow = '<div class="folder-picker-row" data-action="show-all-poi">' +
+      '<span class="icon">' + icon("layers", 16) + '</span><span>Show all points of interest</span></div>';
+    poiQuickJumpList.innerHTML = showAllRow + POI_QUICK_JUMP_CATEGORIES.map((category) => {
       const cfg = poiIconConfigFor(category);
       const label = { campsite: "Campsites", gas: "Gas stations", attraction: "Attractions & sightseeing", historic: "Historic sites", viewpointRest: "Viewpoints & rest stops" }[category];
       return '<div class="folder-picker-row" data-action="jump-to-poi-category" data-category="' + category + '">' +
         '<span class="icon" style="color:' + cfg.color + ';">' + icon(cfg.icon, 16) + '</span><span>' + label + '</span></div>';
     }).join("");
+    poiQuickJumpList.querySelector('[data-action="show-all-poi"]').addEventListener("click", showAllPoiCategories);
     poiQuickJumpList.querySelectorAll('[data-action="jump-to-poi-category"]').forEach((row) => {
       row.addEventListener("click", () => jumpToPoiCategory(row.dataset.category));
     });
@@ -88504,15 +88495,24 @@ return maplibregl$1;
   // whatever this category's own gating threshold is, so results actually
   // appear immediately rather than silently requiring a further zoom-in
   // first.
+  // The off-ramp from a jump's focus: every category on again, waypoint
+  // pins back, and a fresh fetch for the current view. (The master
+  // toggle that used to do this is gone -- everything shows by default
+  // now -- so this row in the jump list is the way back.)
+  function showAllPoiCategories() {
+    closePoiQuickJumpList();
+    POI_QUICK_JUMP_CATEGORIES.forEach((c) => { poiCategoryEnabled[c] = true; });
+    poiFocusHideWaypoints = false;
+    poiFocusKeepWaypointId = null;
+    refreshAllWaypointMarkerVisibility();
+    applyPoiCategoryVisibility();
+    fetchAndRenderPois();
+    showToast("Showing all nearby points of interest.");
+  }
+
   function jumpToPoiCategory(category) {
     closePoiQuickJumpList();
     POI_QUICK_JUMP_CATEGORIES.forEach((c) => { poiCategoryEnabled[c] = (c === category); });
-    poiCampsitesToggle.checked = category === "campsite";
-    poiGasToggle.checked = category === "gas";
-    poiAttractionsToggle.checked = category === "attraction";
-    poiHistoricToggle.checked = category === "historic";
-    poiViewpointRestToggle.checked = category === "viewpointRest";
-    poiDiscoveryToggle.checked = true;
     poiDiscoveryEnabled = true;
     poiFocusHideWaypoints = true;
     poiFocusKeepWaypointId = findNavDestinationWaypointId();
@@ -88557,6 +88557,13 @@ return maplibregl$1;
     if (!poiDiscoveryEnabled) return;
     schedulePoiFetch();
   });
+
+  // Points of interest show by default, so fetch once on open rather
+  // than waiting for the first pan or zoom to trigger a moveend.
+  // Deferred: a direct call here would run before the script reaches
+  // the overpassEndpoints.preferred = 0 assignment, leaving the fetch
+  // URL undefined.
+  setTimeout(fetchAndRenderPois, 0);
 
   /* ---------- Admin mode: curate anchor region names ---------- */
   function refreshCuratedCount() {
@@ -90497,12 +90504,41 @@ return maplibregl$1;
   // > Ottawa default) only if geolocation is unavailable, denied, or times out.
   function centerOnCurrentLocation(onSuccess, onFail) {
     if (!navigator.geolocation) { if (onFail) onFail(); return; }
+    // The GPS fix is async and can arrive seconds later. If the user
+    // has panned or zoomed in the meantime, applying the recenter
+    // would yank the map out from under them (to the fix on success,
+    // or to the saved Home on failure) -- so only recenter when the
+    // view is still exactly where this request started from. Two
+    // parts: an unmoved() centre/zoom check, and one-shot movestart /
+    // zoomstart listeners that cancel the pending recenter the instant
+    // the user starts panning or zooming (covers the race where the
+    // fix lands after a drag has begun but before the centre has
+    // visibly changed).
+    const startCenter = map.getCenter();
+    const startZoom = map.getZoom();
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    map.once("movestart", cancel);
+    map.once("zoomstart", cancel);
+    const unmoved = () => {
+      const c = map.getCenter();
+      return map.getZoom() === startZoom &&
+        Math.abs(c.lat - startCenter.lat) < 1e-9 &&
+        Math.abs(c.lng - startCenter.lng) < 1e-9;
+    };
+    const finish = () => {
+      map.off("movestart", cancel);
+      map.off("zoomstart", cancel);
+    };
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        map.setView([pos.coords.latitude, pos.coords.longitude], settings.home ? settings.home.zoom : 13);
+        finish();
+        if (!cancelled && unmoved()) {
+          map.setView([pos.coords.latitude, pos.coords.longitude], settings.home ? settings.home.zoom : 13);
+        }
         if (onSuccess) onSuccess();
       },
-      () => { if (onFail) onFail(); },
+      () => { finish(); if (!cancelled && unmoved() && onFail) onFail(); },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   }
