@@ -1470,7 +1470,30 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .name-row #nameInput{flex:1; min-width:0; width:auto;}
   .field-input, textarea{width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
     padding:10px 12px; color:var(--text); font-size:14px; outline:none; font-family:inherit;}
+  /* Format dropdowns: the wrapper carries the flex sizing so the select
+     fills its row in every theme; the caret is Grey-only (hidden here). */
+
   .field-input:focus, textarea:focus{border-color:rgba(var(--accent-rgb),.6);}
+  /* Custom dropdowns: one pill button + popover list per select, in every
+     theme. The wrapper keeps the select's place in any layout; the native
+     select is the data source and is hidden once enhanced. Dark colours
+     live here (the base theme); Light and Grey recolour below. */
+  .select-wrap{position:relative; display:flex; flex:1; min-width:0; width:100%;}
+  .select-wrap > select.field-input{display:none;}
+  .select-custom-btn{display:flex; flex:1; min-width:0; position:relative; align-items:center; min-height:44px; padding:9px 36px 9px 14px; background:var(--surface-2); border:1px solid var(--field-border); border-radius:10px; font-size:14px; color:var(--text); font-family:inherit; text-align:left; cursor:pointer;}
+  .select-custom-btn:focus{border-color:rgba(var(--accent-rgb),.6); outline:none;}
+  .select-custom-label{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .select-caret{position:absolute; right:12px; top:50%; transform:translateY(-50%); display:flex; pointer-events:none; transition:transform .25s ease;}
+  .select-wrap.open .select-caret{transform:translateY(-50%) rotate(180deg);}
+  .select-caret svg path{stroke:#fbbf24;}
+  .select-custom-list{display:none; position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:30; margin:0; padding:4px; list-style:none; background:var(--panel-bg); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,.4); overflow:hidden;}
+  .select-wrap.open .select-custom-list{display:block;}
+  .select-wrap.drop-up .select-custom-list{top:auto; bottom:calc(100% + 6px);}
+  .select-custom-list li{display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:8px; font-size:14px; color:var(--text); cursor:pointer;}
+  .select-custom-list li:hover{background:rgba(255,255,255,.08);}
+  .select-custom-list li.is-current{background:rgba(var(--accent-rgb),.55); color:#fff;}
+  .select-custom-list .select-custom-check{flex:0 0 auto; width:16px; text-align:center; visibility:hidden;}
+  .select-custom-list li.is-current .select-custom-check{visibility:visible;}
   /* The native calendar/clock icon browsers draw inside date/time inputs
      renders solid black by default, with no direct CSS color property
      exposed for it -- inverting it is the standard, well-supported
@@ -2199,6 +2222,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #ttsGeminiOptions.hidden{display:none;}
   #ttsGeminiOptions{margin-top:10px;}
   #ttsGeminiOptions .field-label{margin-top:10px;}
+  /* The Speed label sits outside #ttsGeminiOptions, so the section's
+     label margin never reached it; give it the same 14px the voice
+     settings section uses. */
+  #ttsGeminiOptions + .field-label{margin-top:14px;}
   #ttsGeminiOptions .field-label:first-child{margin-top:0;}
   #voiceSettingsModalOverlay .layers-hint{margin-top:8px; margin-bottom:2px;}
   #voiceSettingsGeminiOptions{margin-top:14px;}
@@ -2933,6 +2960,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-apple input[type="date"].field-input, html.ui-apple input[type="time"].field-input{font-size:15px; padding-left:8px; padding-right:6px;}
   html.ui-apple .field-input, html.ui-apple textarea{background:#ffffff; color:#000; border:1px solid var(--field-border); border-radius:10px; min-height:44px; font-size:17px;}
   html.ui-apple .field-input:focus, html.ui-apple textarea:focus{box-shadow:0 0 0 3px rgba(0,102,204,.25);}
+  /* Custom dropdowns: Light UI. */
+  html.ui-apple .select-custom-btn{background:#ffffff; border:1px solid var(--field-border); border-radius:10px; color:#000; font-size:17px; min-height:44px;}
+  html.ui-apple .select-custom-btn:focus{border-color:#0066cc; box-shadow:0 0 0 3px rgba(0,102,204,.25);}
+  html.ui-apple .select-caret svg path{stroke:#0066cc;}
+  html.ui-apple .select-custom-list{background:#ffffff; border:1px solid #d1d1d6; box-shadow:0 12px 28px rgba(0,0,0,.18);}
+  html.ui-apple .select-custom-list li{font-size:17px; color:#000;}
+  html.ui-apple .select-custom-list li:hover{background:rgba(0,102,204,.08);}
+  html.ui-apple .select-custom-list li.is-current{background:#409cff; color:#fff;}
   html.ui-apple .card, html.ui-apple .folder-accordion-header{background:#ffffff; border:1px solid #d1d1d6; border-radius:12px; color:#000;}
   html.ui-apple .modal-card{background:#f2f2f7; border:1px solid #c6c6c8; border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.25); color:#000;}
   html.ui-apple .modal-overlay{background:rgba(0,0,0,.35);}
@@ -3143,6 +3178,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-google :is(.search-results, .ride-dropdown, .hud, .map-compass, .voice-capture-panel, .point-edit-toolbar, .measure-edit-banner, .map-drop-hint, .places-help, .sync-suggestion-banner, .paper-wiz-hud){
     background:linear-gradient(180deg, #f6f6f6, #dedede); border:1px solid #a9adb2; color:#23272b;
     box-shadow:0 4px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8);}
+  /* The needle's south half (#e2e8f0) is invisible on the near-white
+     compass button; a slate south half reads against it. */
+  html.ui-google .map-compass-needle path:nth-of-type(2){fill:#64748b;}
   /* Buttons: pill shapes; blue steel primary, outlined secondary, steel danger */
   html.ui-google .btn{border-radius:20px; min-height:40px; font-size:14px; font-weight:500; letter-spacing:.1px;}
   html.ui-google .btn-primary{background:linear-gradient(180deg, #3575ae, #1f5c8a); color:#ffffff; border:1px solid #1f5c8a; box-shadow:0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.45);}
@@ -3157,7 +3195,42 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-google .layers-section-title{text-transform:none; letter-spacing:.1px; font-size:14px; font-weight:500; color:#1a5276;}
   html.ui-google .layers-hint{font-size:12px; color:#454b52;}
   html.ui-google .field-input, html.ui-google textarea{background:rgba(255,255,255,.72); border:1px solid #9aa0a6; border-radius:4px; min-height:48px; font-size:16px; color:#23272b;}
+  /* Single-row text entry fields (and the range sliders) are pills. The
+     API key inputs and the day-editor time inputs are not .field-input,
+     so they are listed too; the borderless panel-search and narration
+     label inputs have no box to round, and the zoom/review sliders are
+     separate controls. */
+  html.ui-google input.field-input,
+  html.ui-google .owm-key-row input,
+  html.ui-google #dayTlStart,
+  html.ui-google #dayTlEnd{border-radius:999px;}
   html.ui-google .field-input:focus, html.ui-google textarea:focus{border:2px solid #4a90c2; box-shadow:0 0 0 3px rgba(91,155,213,.28); outline:none;}
+  /* Custom dropdowns: Grey UI (brushed steel). */
+  html.ui-google .select-custom-btn{background:rgba(255,255,255,.72); border:1px solid #9aa0a6; border-radius:999px; color:#23272b; font-size:16px; min-height:48px;}
+  html.ui-google .select-custom-btn:focus{border:2px solid #4a90c2; box-shadow:0 0 0 3px rgba(91,155,213,.28);}
+  html.ui-google .select-caret svg path{stroke:#1a5276;}
+  html.ui-google .select-custom-list{background:linear-gradient(180deg, #fdfdfd, #e7e7e7); border:1px solid #c2c5c9; box-shadow:0 4px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.8);}
+  html.ui-google .select-custom-list li{font-size:16px; color:#23272b;}
+  html.ui-google .select-custom-list li:hover{background:rgba(53,117,174,.12);}
+  html.ui-google .select-custom-list li.is-current{background:linear-gradient(180deg, #3575ae, #1f5c8a); color:#fff;}
+  /* Format dropdowns: pill end caps with a custom caret that spins open. */
+
+
+
+
+  /* Format dropdowns: custom list (the native picker can't be styled). */
+
+
+
+
+
+
+
+
+
+
+
+
   html.ui-google .card, html.ui-google .folder-accordion-header{background:linear-gradient(180deg, #fdfdfd, #e7e7e7); border:1px solid #c2c5c9; border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.9);}
   html.ui-google .modal-card{background:
       repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 1px, rgba(0,0,0,.04) 1px 2px, transparent 2px 3px),
@@ -3188,7 +3261,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-google .unit-slider-thumb{top:50%; left:5px; width:20px; height:20px; margin-top:-10px; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4);}
   html.ui-google .unit-slider-switch.imperial{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a;}
   html.ui-google .unit-slider-switch.imperial .unit-slider-thumb{transform:translateX(20px); background:radial-gradient(circle at 35% 30%, #ffffff, #e8f2fa 55%, #c2d8ea); border-color:#1f5c8a;}
-  html.ui-google .story-format-checkbox{width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
+  html.ui-google .story-format-checkbox{position:relative; width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
   html.ui-google .story-format-checkbox::after{content:""; position:absolute; top:50%; left:5px; width:20px; height:20px; margin-top:-11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:transform .2s;}
   html.ui-google .story-format-checkbox svg{display:none;}
   html.ui-google .folder-picker-row.selected .story-format-checkbox{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a; color:transparent;}
@@ -4257,6 +4330,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="btn-row">
         <button class="btn btn-secondary" id="confirmModalCancelBtn">Cancel</button>
         <button class="btn btn-danger" id="confirmModalConfirmBtn">Delete</button>
+        <button class="btn btn-primary hidden" id="confirmModalSaveBtn">Save</button>
       </div>
     </div>
   </div>
@@ -82035,7 +82109,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "638";
+  const APP_VERSION = "648";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -83154,6 +83228,7 @@ return maplibregl$1;
   const confirmModalOptionLabel = el("confirmModalOptionLabel");
   let confirmModalOptionChange = null;
   const confirmModalConfirmBtn = el("confirmModalConfirmBtn");
+  const confirmModalSaveBtn = el("confirmModalSaveBtn");
   const promptModalOverlay = el("promptModalOverlay");
   const directionsModalOverlay = el("directionsModalOverlay");
   const directionsModalCloseBtn = el("directionsModalCloseBtn");
@@ -83469,6 +83544,7 @@ return maplibregl$1;
 
   let confirmModalCallback = null;
   let confirmModalCancelCallback = null;
+  let confirmModalSaveCallback = null;
   function openConfirmModal(title, message, onConfirm, options) {
     options = options || {};
     confirmModalTitle.textContent = title;
@@ -83480,6 +83556,11 @@ return maplibregl$1;
     confirmModalCancelBtn.classList.toggle("hidden", !!options.hideCancel); // an information-only message has just one button
     confirmModalCallback = onConfirm;
     confirmModalCancelCallback = options.onCancel || null;
+    // options.onSave: a third button ("Save") to the right of the
+    // confirm button, shown only when a save action is passed.
+    confirmModalSaveBtn.textContent = options.saveLabel || "Save";
+    confirmModalSaveBtn.classList.toggle("hidden", !options.onSave);
+    confirmModalSaveCallback = options.onSave || null;
     // options.option: { label, onChange(checked) } adds a checkbox (unticked
     // to start); onChange can return { message, confirmLabel } to update the
     // dialog, and onConfirm receives whether it was ticked.
@@ -83496,6 +83577,7 @@ return maplibregl$1;
     document.body.classList.remove("modal-open");
     confirmModalCallback = null;
     confirmModalCancelCallback = null;
+    confirmModalSaveCallback = null;
   }
   confirmModalCloseBtn.addEventListener("click", () => {
     const cb = confirmModalCancelCallback;
@@ -83512,6 +83594,11 @@ return maplibregl$1;
     const optionChecked = !confirmModalOption.classList.contains("hidden") && confirmModalOptionInput.checked;
     closeConfirmModal();
     if (cb) cb(optionChecked);
+  });
+  confirmModalSaveBtn.addEventListener("click", () => {
+    const cb = confirmModalSaveCallback;
+    closeConfirmModal();
+    if (cb) cb();
   });
   confirmModalOptionInput.addEventListener("change", () => {
     if (!confirmModalOptionChange) return;
@@ -88270,6 +88357,7 @@ return maplibregl$1;
     });
   }
   async function fetchAndRenderPois() {
+    clearTimeout(poiFetchDebounce); // a setView just fired moveend and queued a duplicate fetch; this direct call is the one that runs
     if (!poiDiscoveryEnabled) return;
     if (map.getZoom() < POI_MIN_ZOOM_PRIMARY) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return; }
     if (poiFetchAbortController) poiFetchAbortController.abort();
@@ -88389,11 +88477,12 @@ return maplibregl$1;
   });
   // Isolates the chosen category (turns the other four off, mirroring the
   // choice in the checkboxes below so they never silently disagree with
-  // what's actually showing), then centers on the user's current GPS fix
-  // -- or leaves the map where it is if that's unavailable -- at a zoom
-  // level guaranteed to be at or above whatever this category's own
-  // gating threshold is, so results actually appear immediately rather
-  // than silently requiring a further zoom-in first.
+  // what's actually showing), then shows that category at the map's
+  // current view -- re-centring on the user's GPS fix if one arrives and
+  // it is somewhere else -- at a zoom level guaranteed to be at or above
+  // whatever this category's own gating threshold is, so results actually
+  // appear immediately rather than silently requiring a further zoom-in
+  // first.
   function jumpToPoiCategory(category) {
     closePoiQuickJumpList();
     POI_QUICK_JUMP_CATEGORIES.forEach((c) => { poiCategoryEnabled[c] = (c === category); });
@@ -88412,19 +88501,31 @@ return maplibregl$1;
     const targetZoom = isSecondary ? Math.max(POI_MIN_ZOOM_SECONDARY, 12) : Math.max(POI_MIN_ZOOM_PRIMARY, 10);
     const label = { campsite: "campsites", gas: "gas stations", attraction: "attractions", historic: "historic sites", viewpointRest: "viewpoints & rest stops" }[category];
     const goToView = (center) => {
-      map.setView(center, targetZoom);
+      // No zoom animation: an animated setView fires moveend twice (once
+      // at the start, once when the animation settles), and the second
+      // one queues a duplicate fetch 600 ms out. An instant jump fires
+      // it once, synchronously, and the fetch below cancels that one.
+      map.setView(center, targetZoom, { animate: false });
       applyPoiCategoryVisibility();
       fetchAndRenderPois();
       showToast("Showing nearby " + label + ".");
     };
+    // Show results at the map's current view right away -- the user is
+    // already looking at the area they care about, and waiting on a GPS
+    // fix first left the jump looking dead whenever the fix was slow
+    // (permission prompt unanswered, Wi-Fi positioning, location off).
+    // If a fix arrives and it is somewhere else, re-centre there and
+    // re-fetch; if it never arrives, the current-view results stand.
+    goToView(map.getCenter());
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (pos) => goToView([pos.coords.latitude, pos.coords.longitude]),
-        () => goToView(map.getCenter()), // no GPS fix -- fall back to wherever the map already is, rather than blocking the action
+        (pos) => {
+          const gps = [pos.coords.latitude, pos.coords.longitude];
+          if (map.distance(gps, map.getCenter()) > 500) goToView(gps);
+        },
+        () => {}, // no fix -- the current-view results already stand
         { enableHighAccuracy: true, timeout: 8000 }
       );
-    } else {
-      goToView(map.getCenter());
     }
   }
 
@@ -99633,7 +99734,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         "Discard changes?",
         "You have unsaved edits that will be lost if you close without saving.",
         () => { performCancelPendingModal(); },
-        { confirmLabel: "Discard", danger: true, cancelLabel: "Keep Editing" }
+        { confirmLabel: "Discard", danger: true, cancelLabel: "Keep Editing", saveLabel: "Save", onSave: () => { saveBtn.click(); } }
       );
       return;
     }
@@ -101644,6 +101745,17 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     renderSearchResults(rows);
   }
 
+  // A searched address reads "18, Delong Drive, Rothwell Heights, ...":
+  // the waypoint name is the short form (house number + street), while
+  // the notes keep the complete address. A named place ("Parliament
+  // Hill, Ottawa, ...") or a street without a number keeps its first
+  // part as the name.
+  function shortAddressName(displayName) {
+    const parts = displayName.split(",").map((p) => p.trim());
+    const isHouseNumber = /^\d+[A-Za-z]?(?:-\d+[A-Za-z]?)?$/.test(parts[0]);
+    return isHouseNumber && parts[1] ? parts[0] + " " + parts[1] : parts[0];
+  }
+
   function renderSearchResults(results) {
     if (results.length === 0) { searchResultsEl.classList.remove("show"); searchResultsEl.innerHTML = ""; return; }
     searchResultsEl.innerHTML = results.map((r, i) => {
@@ -101691,9 +101803,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         clearHexHighlight();
         map.setMaxBounds(WORLD_BOUNDS);
         flyTo(lat, lng, 14);
-        searchInput.value = r.display_name.split(",")[0];
+        searchInput.value = shortAddressName(r.display_name);
         // Save it, route to it, or both.
-        openSearchPick({ name: r.display_name.split(",")[0], address: r.display_name.split(",").slice(1).join(",").trim(), lat, lng, website: r.website || "", detail: r.detail || "" });
+        openSearchPick({ name: shortAddressName(r.display_name), address: r.display_name, lat, lng, website: r.website || "", detail: r.detail || "" });
       });
     });
   }
@@ -102425,6 +102537,122 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   panelSyncBtn.addEventListener("click", (e) => { e.stopPropagation(); performRepoSync(); });
   const importFormatSelect = el("importFormatSelect");
   const exportFormatSelect = el("exportFormatSelect");
+  // Custom dropdowns for every select: one pill button + popover list per
+  // theme, built from the select's own options. The native select stays as
+  // the data source (and its change handlers' target); picking an option
+  // sets its value and dispatches its change event.
+  const closeAllCustomLists = () => {
+    document.querySelectorAll(".select-wrap.open").forEach((w) => {
+      w.classList.remove("open", "drop-up");
+      const b = w.querySelector(".select-custom-btn");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  };
+  const customSelectCaret = () => {
+    const s = document.createElement("span");
+    s.className = "select-caret";
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return s;
+  };
+  const setupCustomSelect = (sel) => {
+    if (!sel || sel.dataset.customSelect) return;
+    sel.dataset.customSelect = "1";
+    const wrap = document.createElement("span");
+    wrap.className = "select-wrap";
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "select-custom-btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    const label = document.createElement("span");
+    label.className = "select-custom-label";
+    btn.append(label, customSelectCaret());
+    const list = document.createElement("ul");
+    list.className = "select-custom-list";
+    list.setAttribute("role", "listbox");
+    wrap.append(btn, list);
+    const buildItems = () => {
+      list.replaceChildren();
+      [...sel.options].forEach((opt) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.dataset.value = opt.value;
+        const check = document.createElement("span");
+        check.className = "select-custom-check";
+        check.textContent = "✓";
+        const text = document.createElement("span");
+        text.textContent = opt.textContent;
+        li.append(check, text);
+        list.appendChild(li);
+      });
+    };
+    const sync = () => {
+      const current = sel.options[sel.selectedIndex];
+      label.textContent = current ? current.textContent : "";
+      [...list.children].forEach((li) => li.classList.toggle("is-current", li.dataset.value === sel.value));
+    };
+    const openList = () => {
+      closeAllCustomLists();
+      buildItems();
+      sync();
+      wrap.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+      list.style.maxHeight = "";
+      list.style.overflowY = "";
+      const listH = list.offsetHeight;
+      const rect = wrap.getBoundingClientRect();
+      const clip = wrap.closest(".layers-panel, .modal-card");
+      const clipRect = clip ? clip.getBoundingClientRect() : null;
+      const topLimit = clipRect ? Math.max(0, clipRect.top) : 0;
+      const bottomLimit = clipRect ? Math.min(window.innerHeight, clipRect.bottom) : window.innerHeight;
+      const fitsBelow = rect.bottom + 6 + listH <= bottomLimit - 8;
+      const fitsAbove = rect.top - 6 - listH >= topLimit + 8;
+      wrap.classList.toggle("drop-up", !fitsBelow && fitsAbove);
+      if (!fitsBelow && !fitsAbove) {
+        list.style.maxHeight = Math.max(120, bottomLimit - rect.bottom - 14) + "px";
+        list.style.overflowY = "auto";
+      }
+    };
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (wrap.classList.contains("open")) closeAllCustomLists();
+      else openList();
+    });
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      sel.value = li.dataset.value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      sync();
+      closeAllCustomLists();
+    });
+    sel.addEventListener("change", sync);
+    // Options can be populated after enhancement (voice lists, AI
+    // services); rebuild and re-sync when they change.
+    new MutationObserver(() => { buildItems(); sync(); }).observe(sel, { childList: true });
+    buildItems();
+    sync();
+  };
+  document.querySelectorAll("select.field-input").forEach(setupCustomSelect);
+  // Catch selects added later (e.g. the AI service picker, built by JS).
+  new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches && node.matches("select.field-input")) setupCustomSelect(node);
+        if (node.querySelectorAll) node.querySelectorAll("select.field-input").forEach(setupCustomSelect);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest(".select-wrap")) closeAllCustomLists();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllCustomLists();
+  });
   importFormatSelect.addEventListener("change", () => {
     const format = importFormatSelect.value;
     importFormatSelect.value = ""; // reset back to the placeholder right away, since picking a format opens its modal rather than leaving the format "selected" in this control
