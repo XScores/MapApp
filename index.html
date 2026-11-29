@@ -889,7 +889,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .btn-icon.layers-toggle{color:var(--cyan);}
   .btn-icon.layers-toggle:hover{border-color:rgba(34,211,238,.5);}
   .btn-icon.layers-toggle.active{border-color:rgba(34,211,238,.6); background:rgba(34,211,238,.1);}
-  .layers-panel{position:fixed; top:calc(76px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:440px; max-width:calc(100vw - 20px);
+  /* Pinned to the right edge, lined up with the toolbar buttons
+     (the topbar sits 14px from the edge); was centred. */
+  .layers-panel{position:fixed; top:calc(76px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right)); width:440px; max-width:calc(100vw - 28px);
     max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow-y:auto; background:rgba(15,23,42,.98);
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:14px; padding:14px;
     box-shadow:0 12px 28px rgba(0,0,0,.4); display:none; z-index:26;}
@@ -1087,7 +1089,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .map-vector-base{position:absolute; inset:0; z-index:100; pointer-events:none;}
   .map-rot-wrap{position:absolute; left:50%; top:50%; width:0; height:0; z-index:400;}
   .map-rot-shift{position:absolute; width:0; height:0;}
-  .map-compass{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 72px); right:12px; z-index:11; width:44px; height:44px; border-radius:50%;
+  .map-compass{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); z-index:11; width:44px; height:44px; border-radius:50%;
     background:rgba(15,23,42,.92); border:1px solid var(--border); padding:0; display:flex; align-items:center; justify-content:center;
     cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35);}
   .map-compass.hidden{display:none;}
@@ -3145,6 +3147,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-google .btn{border-radius:20px; min-height:40px; font-size:14px; font-weight:500; letter-spacing:.1px;}
   html.ui-google .btn-primary{background:linear-gradient(180deg, #3575ae, #1f5c8a); color:#ffffff; border:1px solid #1f5c8a; box-shadow:0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.45);}
   html.ui-google .btn-secondary{background:linear-gradient(180deg, #f7f7f7, #e2e2e2); border:1px solid #8a8f96; color:#1a5276;}
+  /* Help "Show me" buttons use the same steel button as Settings
+     (was a cyan-outlined pill). */
+  html.ui-google .help-go{background:linear-gradient(180deg, #f7f7f7, #e2e2e2); border:1px solid #8a8f96; color:#1a5276;}
+  html.ui-google .help-go:hover{background:linear-gradient(180deg, #ffffff, #ececec);}
   html.ui-google .btn-danger{background:linear-gradient(180deg, #c0453a, #a83a30); color:#ffffff; border:1px solid #a83a30;}
   html.ui-google .home-action-btn{min-height:40px; font-size:14px; font-weight:500; border-radius:20px; background:linear-gradient(180deg, #f7f7f7, #dedede); border:1px solid #a9adb2; color:#23272b; box-shadow:0 1px 3px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.85);}
   /* Text */
@@ -3168,7 +3174,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* On/off: recessed steel groove, blue when on, chrome knob */
   html.ui-google .layers-option input[type="checkbox"]{-webkit-appearance:none; appearance:none; width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c;
     position:relative; cursor:pointer; transition:background .2s, border-color .2s; flex-shrink:0; margin:0; box-sizing:border-box; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
-  html.ui-google .layers-option input[type="checkbox"]::before{content:""; position:absolute; top:50%; left:5px; width:20px; height:20px; margin-top:-10px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:all .2s;}
+  html.ui-google .layers-option input[type="checkbox"]::before{content:""; position:absolute; top:50%; left:5px; width:20px; height:20px; margin-top:-11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:all .2s;}
   html.ui-google .layers-option input[type="checkbox"]:checked{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a;}
   html.ui-google .layers-option input[type="checkbox"]:checked::before{left:25px; background:radial-gradient(circle at 35% 30%, #ffffff, #e8f2fa 55%, #c2d8ea); border-color:#1f5c8a;}
   html.ui-google .layers-option{min-height:48px;}
@@ -3176,6 +3182,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
      not the violet used by the story features. */
   html.ui-google .folder-picker-row.selected{border-color:rgba(91,155,213,.6); background:rgba(91,155,213,.10);}
   html.ui-google .folder-picker-row.selected .story-format-checkbox{background:#1f5c8a; border-color:#1f5c8a; color:#fff;}
+  /* All Grey UI toggles use the layer-checkbox switch (V637): the unit
+     toggles and the picker-row indicators now match it. */
+  html.ui-google .unit-slider-switch{width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
+  html.ui-google .unit-slider-thumb{top:50%; left:5px; width:20px; height:20px; margin-top:-10px; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4);}
+  html.ui-google .unit-slider-switch.imperial{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a;}
+  html.ui-google .unit-slider-switch.imperial .unit-slider-thumb{transform:translateX(20px); background:radial-gradient(circle at 35% 30%, #ffffff, #e8f2fa 55%, #c2d8ea); border-color:#1f5c8a;}
+  html.ui-google .story-format-checkbox{width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
+  html.ui-google .story-format-checkbox::after{content:""; position:absolute; top:50%; left:5px; width:20px; height:20px; margin-top:-11px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:transform .2s;}
+  html.ui-google .story-format-checkbox svg{display:none;}
+  html.ui-google .folder-picker-row.selected .story-format-checkbox{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a; color:transparent;}
+  html.ui-google .folder-picker-row.selected .story-format-checkbox::after{transform:translateX(20px); background:radial-gradient(circle at 35% 30%, #ffffff, #e8f2fa 55%, #c2d8ea); border-color:#1f5c8a;}"
+
   /* Sliders: recessed groove, chrome knob */
   html.ui-google input[type="range"].field-input::-webkit-slider-runnable-track{background:linear-gradient(180deg, #848b92, #767c83); border:1px solid #5f656c; box-shadow:inset 0 1px 3px rgba(0,0,0,.25);}
   html.ui-google input[type="range"].field-input::-webkit-slider-thumb{background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b0b0b0); border:1px solid #8f959b;}
@@ -82017,7 +82035,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "633";
+  const APP_VERSION = "638";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -92099,8 +92117,18 @@ return maplibregl$1;
     const hudBox = hudShown ? hudEl.getBoundingClientRect() : { left: box.left + 16, right: box.left + 8 };
     const zoomBox = zoomSliderControlEl.getBoundingClientRect();
     const gapL = hudBox.right + 8, gapR = zoomBox.left - 8;
+    // The compass sits at the bottom centre; keep the scale out of its way.
+    let gapLo = gapL, gapHi = gapR;
+    const compassEl = document.getElementById("mapCompassBtn");
+    if (compassEl && !compassEl.classList.contains("hidden")) {
+      const cb = compassEl.getBoundingClientRect();
+      if (cb.right > gapL && cb.left < gapR) { // compass inside the bottom row's gap
+        const leftW = cb.left - 8 - gapL, rightW = gapR - (cb.right + 8);
+        if (leftW >= rightW) gapHi = cb.left - 8; else gapLo = cb.right + 8;
+      }
+    }
     const labelReserve = 64, chrome = 20 + 8 + 2; // label width allowance; padding + gap + borders
-    let maxBar = Math.min(120, gapR - gapL - labelReserve - chrome);
+    let maxBar = Math.min(120, gapHi - gapLo - labelReserve - chrome);
     const inline = maxBar >= 44;
     if (!inline) maxBar = Math.min(100, box.width - 32 - labelReserve - chrome);
     const y = box.height / 2, cx = box.width / 2;
@@ -92121,7 +92149,7 @@ return maplibregl$1;
     mapScaleEl.classList.toggle("stacked", !inline);
     const w = mapScaleEl.offsetWidth;
     // With the coordinates hidden, the scale sits where they were, at the left of the row.
-    const left = !hudShown ? hudBox.left : inline ? gapL + (gapR - gapL - w) / 2 : hudBox.left;
+    const left = !hudShown ? hudBox.left : inline ? gapLo + (gapHi - gapLo - w) / 2 : hudBox.left;
     mapScaleEl.style.left = Math.round(left - box.left) + "px";
     mapScaleEl.classList.add("ready");
   }
