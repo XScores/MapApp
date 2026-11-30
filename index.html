@@ -929,6 +929,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .base-map-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:2px 14px;}
   .weather-row{display:grid; grid-template-columns:repeat(3, max-content); justify-content:space-between;}
   .weather-row .layers-option{gap:6px; padding-left:0; padding-right:0;}
+  .weather-row .layers-option{flex-direction:column; align-items:center; gap:4px; text-align:center;}
+  .weather-row .layers-option > span:last-child{flex:none; order:1;}
+  .weather-row .layers-option > input{order:2;}
   .weather-snapshot{border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-top:8px;}
   .weather-snapshot-toggle{padding:2px 0;}
   .weather-snapshot-summary{display:flex; align-items:center; gap:8px; color:var(--text);}
@@ -3381,6 +3384,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="layers-tabs" id="layersTabs">
             <button class="layers-tab active" id="layersTabMainBtn" data-layers-tab="main">Map Layers</button>
             <button class="layers-tab" id="layersTabOfflineBtn" data-layers-tab="offline">Offline Maps</button>
+            <button class="layers-tab" id="layersTabGridBtn" data-layers-tab="grid">Grid</button>
             <button class="layers-tab" id="layersTabHelpBtn" data-layers-tab="help">Help</button>
             <button class="layers-tab" id="layersTabSettingsBtn" data-layers-tab="settings">Settings</button>
           </div>
@@ -3405,16 +3409,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <label class="layers-option"><input type="checkbox" id="wxClouds" /><span>Cloud cover</span></label>
             <label class="layers-option"><input type="checkbox" id="wxTemp" /><span>Temperature</span></label>
           </div>
-        </div>
-        <div class="layers-section">
-          <p class="layers-section-title">Reference grid</p>
-          <label class="layers-option"><input type="checkbox" id="precisionHexToggle" /><span class="swatch" style="background:#3b82f6"></span><span>Precision hexes</span></label>
-          <label class="layers-option"><input type="checkbox" id="precisionHexMaxZoomOnlyToggle" /><span>Show Precision hexes at Maximum Zoom levels</span></label>
-          <p class="layers-hint">Precision hexes (blue) show the H3 grid at a finer resolution for your current view — zoom in for more detail. Turning the option above on limits them to only your maximum zoom level, so they don't clutter zoomed-out views.</p>
-          <label class="layers-option"><input type="checkbox" id="res1HexToggle" /><span class="swatch" style="background:#a78bfa"></span><span>Resolution 1 hexes</span></label>
-          <label class="layers-option"><input type="checkbox" id="res1ShowIndexToggle" /><span>Show H3 index names</span></label>
-          <label class="layers-option"><input type="checkbox" id="res1ShowWordToggle" /><span>Show 3 word names</span></label>
-          <p class="layers-hint">Resolution 1 hexes (violet) show the 842 top-level H3 cells worldwide. Mousing over one shows its raw H3 cell index (e.g. 81a8fffffffffff) and/or its curated 3-word name, depending on which options above are on. "Show 3 word names" also labels Precision hexes on hover with their derived 3-word address.</p>
         </div>
         <div class="layers-section">
           <p class="layers-section-title">Nearby POIs</p>
@@ -3445,6 +3439,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="home-actions">
             <button type="button" class="home-action-btn" id="paperMapOpenBtn">Make a paper map…</button>
           </div>
+        </div>
+        </div>
+        <div class="layers-panel-body hidden" id="layersViewGrid">
+        <div class="layers-section">
+          <p class="layers-section-title">Reference grid</p>
+          <label class="layers-option"><input type="checkbox" id="precisionHexToggle" /><span class="swatch" style="background:#3b82f6"></span><span>Precision hexes</span></label>
+          <label class="layers-option"><input type="checkbox" id="precisionHexMaxZoomOnlyToggle" /><span>Show Precision hexes at Maximum Zoom levels</span></label>
+          <p class="layers-hint">Precision hexes (blue) show the H3 grid at a finer resolution for your current view — zoom in for more detail. Turning the option above on limits them to only your maximum zoom level, so they don't clutter zoomed-out views.</p>
+          <label class="layers-option"><input type="checkbox" id="res1HexToggle" /><span class="swatch" style="background:#a78bfa"></span><span>Resolution 1 hexes</span></label>
+          <label class="layers-option"><input type="checkbox" id="res1ShowIndexToggle" /><span>Show H3 index names</span></label>
+          <label class="layers-option"><input type="checkbox" id="res1ShowWordToggle" /><span>Show 3 word names</span></label>
+          <p class="layers-hint">Resolution 1 hexes (violet) show the 842 top-level H3 cells worldwide. Mousing over one shows its raw H3 cell index (e.g. 81a8fffffffffff) and/or its curated 3-word name, depending on which options above are on. "Show 3 word names" also labels Precision hexes on hover with their derived 3-word address.</p>
         </div>
         </div>
         <div class="layers-panel-body hidden help-view" id="layersViewHelp"></div>
@@ -82106,7 +82112,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "658";
+  const APP_VERSION = "662";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -82897,9 +82903,11 @@ return maplibregl$1;
   const layersPanelCloseBtn = el("layersPanelCloseBtn");
   const layersTabMainBtn = el("layersTabMainBtn");
   const layersTabOfflineBtn = el("layersTabOfflineBtn");
+  const layersTabGridBtn = el("layersTabGridBtn");
   const layersTabSettingsBtn = el("layersTabSettingsBtn");
   const layersViewMain = el("layersViewMain");
   const layersViewOffline = el("layersViewOffline");
+  const layersViewGrid = el("layersViewGrid");
   const layersViewSettings = el("layersViewSettings");
   const linkSetupOverlay = el("linkSetupOverlay");
   const linkSetupCloseBtn = el("linkSetupCloseBtn");
@@ -84634,6 +84642,10 @@ return maplibregl$1;
   let precipFrameIndex = 0;
   let precipAnimTimer = null;
   let precipCurrentLayer = null;
+  let precipFadeRaf = null;
+  let precipFadingOut = null;
+  let precipFadeFallback = null;
+  const PRECIP_FADE_MS = 700;
 
   // Fetches every available recent radar frame (not just the latest one) so
   // they can be cycled through as an animation, the same way RainViewer's own
@@ -84652,28 +84664,85 @@ return maplibregl$1;
     } catch (e) { return []; }
   }
   function showPrecipFrame(index) {
-    if (precipCurrentLayer) map.removeLayer(precipCurrentLayer);
-    precipCurrentLayer = precipFrameLayers[index] || null;
-    if (precipCurrentLayer) precipCurrentLayer.addTo(map);
+    const next = precipFrameLayers[index] || null;
+    const prev = precipCurrentLayer;
+    precipCurrentLayer = next;
+    // A fade interrupted mid-way leaves its outgoing frame on the map;
+    // drop it now before starting the new transition, and cancel the
+    // fade itself.
+    if (precipFadingOut && precipFadingOut !== next) { map.removeLayer(precipFadingOut); precipFadingOut = null; }
+    if (precipFadeRaf !== null) { cancelAnimationFrame(precipFadeRaf); precipFadeRaf = null; }
+    if (!next) { if (prev) map.removeLayer(prev); return; }
+    if (prev === next) return;
+    // Add the incoming frame transparent on top of the outgoing one,
+    // and cross-fade once it has tiles to show -- never remove the old
+    // frame first, which was the blink (no radar at all until the new
+    // frame's tiles arrived).
+    next.setOpacity(0);
+    next.addTo(map);
+    precipFadingOut = prev;
+    let started = false;
+    const fade = () => {
+      if (started) return;
+      // If the animation was stopped (or moved on) before this fade
+      // began, do nothing -- the layer is gone or no longer current.
+      if (precipCurrentLayer !== next || precipFrameLayers.length === 0) return;
+      started = true;
+      const start = performance.now();
+      const step = (now) => {
+        const raw = Math.min(1, (now - start) / PRECIP_FADE_MS);
+        // Smoothstep easing: the dissolve eases in and out instead of
+        // moving at a constant rate, so the radar drifts rather than
+        // stepping.
+        const t = raw * raw * (3 - 2 * raw);
+        next.setOpacity(0.6 * t);
+        if (prev) prev.setOpacity(0.6 * (1 - t));
+        if (raw < 1) {
+          precipFadeRaf = requestAnimationFrame(step);
+        } else {
+          precipFadeRaf = null;
+          if (prev) map.removeLayer(prev);
+          if (precipFadingOut === prev) precipFadingOut = null;
+          advancePrecipFrame();
+        }
+      };
+      precipFadeRaf = requestAnimationFrame(step);
+    };
+    // Start fading once the new frame has drawn; if its load event
+    // never comes (no tiles in view / all cached), fall back to fading
+    // after a short delay so the loop can't stall on one frame.
+    next.once("load", fade);
+    precipFadeFallback = setTimeout(fade, 800);
   }
-  // Cycles through the recent frames on a loop, holding noticeably longer on
-  // the most recent ("now") frame before looping back to the start — the
-  // same pause-on-latest pattern real radar loop animations use, so it reads
-  // as "here's what's happening now, and here's how it got here" rather than
-  // endlessly cycling with no anchor point.
-  function schedulePrecipFrame() {
-    clearTimeout(precipAnimTimer);
+  // The loop is driven by each dissolve finishing, not by a fixed
+  // timer: as soon as one frame has fully dissolved into the next, the
+  // following dissolve begins, so the radar is always drifting rather
+  // than holding still between steps. The most recent ("now") frame
+  // still holds noticeably longer before looping back to the start --
+  // the same pause-on-latest pattern real radar loop animations use, so
+  // it reads as "here's what's happening now, and here's how it got
+  // here" rather than endlessly cycling with no anchor point.
+  function advancePrecipFrame() {
     if (precipFrameLayers.length === 0) return;
     const isLastFrame = precipFrameIndex === precipFrameLayers.length - 1;
-    precipAnimTimer = setTimeout(() => {
+    const go = () => {
+      if (precipFrameLayers.length === 0) return;
       precipFrameIndex = (precipFrameIndex + 1) % precipFrameLayers.length;
       showPrecipFrame(precipFrameIndex);
-      schedulePrecipFrame();
-    }, isLastFrame ? 1500 : 600);
+    };
+    if (isLastFrame) {
+      clearTimeout(precipAnimTimer);
+      precipAnimTimer = setTimeout(go, 1500);
+    } else {
+      go();
+    }
   }
   function stopPrecipAnimation() {
     clearTimeout(precipAnimTimer);
     precipAnimTimer = null;
+    if (precipFadeRaf !== null) { cancelAnimationFrame(precipFadeRaf); precipFadeRaf = null; }
+    if (precipFadeFallback !== null) { clearTimeout(precipFadeFallback); precipFadeFallback = null; }
+    if (precipFadingOut) { map.removeLayer(precipFadingOut); precipFadingOut = null; }
     if (precipCurrentLayer) { map.removeLayer(precipCurrentLayer); precipCurrentLayer = null; }
     precipFrameLayers = [];
     precipFrameIndex = 0;
@@ -84694,7 +84763,6 @@ return maplibregl$1;
       precipFrameLayers = frames;
       precipFrameIndex = 0;
       showPrecipFrame(0);
-      schedulePrecipFrame();
       weatherLayers.precip = true;
       clearInterval(rainviewerRefreshTimer);
       rainviewerRefreshTimer = setInterval(async () => {
@@ -84703,7 +84771,6 @@ return maplibregl$1;
           precipFrameLayers = fresh;
           precipFrameIndex = 0;
           showPrecipFrame(0);
-          schedulePrecipFrame();
         }
       }, 10 * 60 * 1000);
     } else {
@@ -85550,17 +85617,20 @@ return maplibregl$1;
   function switchLayersTab(tab) {
     layersTabMainBtn.classList.toggle("active", tab === "main");
     layersTabOfflineBtn.classList.toggle("active", tab === "offline");
+    layersTabGridBtn.classList.toggle("active", tab === "grid");
     layersTabSettingsBtn.classList.toggle("active", tab === "settings");
     el("layersTabHelpBtn").classList.toggle("active", tab === "help");
     el("layersViewHelp").classList.toggle("hidden", tab !== "help");
     if (tab === "help") renderHelpTab("");
     layersViewMain.classList.toggle("hidden", tab !== "main");
     layersViewOffline.classList.toggle("hidden", tab !== "offline");
+    layersViewGrid.classList.toggle("hidden", tab !== "grid");
     layersViewSettings.classList.toggle("hidden", tab !== "settings");
     if (tab === "offline") { refreshTileCacheSizeHint(); renderTileSetsList(); }
   }
   layersTabMainBtn.addEventListener("click", (e) => { e.stopPropagation(); switchLayersTab("main"); });
   layersTabOfflineBtn.addEventListener("click", (e) => { e.stopPropagation(); switchLayersTab("offline"); });
+  layersTabGridBtn.addEventListener("click", (e) => { e.stopPropagation(); switchLayersTab("grid"); });
   layersTabSettingsBtn.addEventListener("click", (e) => { e.stopPropagation(); switchLayersTab("settings"); });
 
   /* ================================================================ */
