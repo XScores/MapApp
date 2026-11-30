@@ -82112,7 +82112,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "663";
+  const APP_VERSION = "664";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -101400,6 +101400,13 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     searchResultsEl.classList.remove("show"); searchResultsEl.innerHTML = "";
     clearHexHighlight();
     map.setMaxBounds(WORLD_BOUNDS);
+    // Cancel the search: drop one still waiting on its debounce, bump
+    // searchSeq so an in-flight lookup's answer is discarded when it
+    // lands, and stop the spinner now instead of letting it spin until
+    // that fetch finishes.
+    clearTimeout(searchDebounce);
+    searchSeq++;
+    searchSpinner.style.display = "none";
   });
   searchBox.addEventListener("click", (e) => {
     if (window.matchMedia("(max-width:600px)").matches && !searchWrap.classList.contains("expanded")) {
