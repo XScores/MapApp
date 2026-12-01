@@ -2036,7 +2036,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* Cards inside itinerary days already sit beside the itinerary's own handle. */
   .itinerary-draggable-card-wrap .card.has-drag-handle{padding-left:12px;}
   /* A day's reorder grip, at the right end of its header row: same look and touch area as the card grips */
-  .folder-accordion-header .folder-header-grip{position:relative; flex:0 0 auto; width:16px; height:28px; margin-right:-4px; padding:0; background:none; border:none; border-radius:0;
+  .folder-accordion-header .folder-header-grip{position:relative; flex:0 0 auto; width:16px; height:28px; margin-right:-4px; padding:0; background:none; border:none; border-radius:0; touch-action:none;
     color:var(--amber-light); display:flex; align-items:center; justify-content:center; cursor:grab; touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
   .folder-accordion-header .folder-header-grip::after{content:""; position:absolute; left:-8px; right:-8px; top:50%; height:44px; margin-top:-22px;}
   .folder-accordion-header .folder-header-grip:hover, .folder-accordion-header .folder-header-grip:active{color:var(--amber-light); background:none;}
@@ -3459,8 +3459,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <p class="layers-section-title">Appearance</p>
           <div class="directions-mode-row ui-style-row" id="uiStyleRow">
             <button type="button" class="directions-mode-btn" data-ui-style="mapapp"><b>Dark UI</b></button>
-            <button type="button" class="directions-mode-btn" data-ui-style="apple"><b>Light UI</b></button>
             <button type="button" class="directions-mode-btn" data-ui-style="google"><b>Grey UI</b></button>
+            <button type="button" class="directions-mode-btn" data-ui-style="apple"><b>Light UI</b></button>
           </div>
           <p class="layers-hint">Changes how the app looks and how big its controls are, not how it works. Saved on this device only.</p>
         </div>
@@ -84392,7 +84392,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "670";
+  const APP_VERSION = "671";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -106665,6 +106665,34 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     }
     return ids;
   }
+
+  // V671: can this folder be dragged into another folder? Regular and
+  // trip folders can. Geo (auto) folders are location-based, not
+  // containers; itineraries and their day subfolders are managed by
+  // the itinerary, so they stay put.
+  function isFolderMovable(folder) {
+    if (!folder) return false;
+    if (geoFolderName(folder)) return false;
+    if (folder.isItinerary) return false;
+    if (folder.parentFolderId && waypointFolders.some((f) => f.id === folder.parentFolderId && f.isItinerary)) return false;
+    return true;
+  }
+  // V671: is `target` a valid parent for the folder with id `folderId`?
+  // Not itself, not one of its own descendants (that would be a cycle),
+  // not a geo folder, not an itinerary or one of its days.
+  function isValidFolderDropTarget(folderId, target) {
+    if (!target || target.id === folderId) return false;
+    if (geoFolderName(target)) return false;
+    if (target.isItinerary) return false;
+    if (target.parentFolderId && waypointFolders.some((f) => f.id === target.parentFolderId && f.isItinerary)) return false;
+    let cur = target;
+    while (cur) {
+      if (cur.id === folderId) return false;
+      cur = cur.parentFolderId ? waypointFolders.find((f) => f.id === cur.parentFolderId) : null;
+    }
+    return true;
+  }
+
   function folderAccordionHtml(folder, opts) {
     // The geographic rule (V625): inside a province/state folder, and
     // inside any folder under one, only what is actually there is shown.
@@ -106761,7 +106789,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
                 ? '<div class="itinerary-day-item" data-folder-id="' + f.id + '" data-parent-id="' + folder.id + '">' +
                     '<div class="itinerary-draggable-card-wrap">' + folderAccordionHtml(f, { dayGrip: true }) + "</div>" +
                   "</div>"
-                : folderAccordionHtml(f) }))
+                : folderAccordionHtml(f, { folderGrip: true }) }))
             .concat(mirrorEntries(folder, mirrorMembers))
             .concat(regularItems.map((w) => ({
               name: w.name, wpId: w.id,
@@ -106851,6 +106879,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         '<button type="button" class="folder-accordion-action" data-action="folder-rename" data-id="' + folder.id + '" title="Edit folder">' + icon("edit", 14) + "</button>" +
         // An itinerary's day: its reorder handle, at the right end of the header row
         (opts && opts.dayGrip ? '<button type="button" class="itinerary-drag-handle folder-header-grip" aria-label="Reorder ' + escapeHtml(folder.name) + '" title="Drag to reorder">' + icon("gripDots", 20) + "</button>" : "") +
+        // A folder's own move handle (V671): drag the folder into another folder.
+        // Only rendered for folders that can actually be moved.
+        (opts && opts.folderGrip && !opts.dayGrip && isFolderMovable(folder) ? '<button type="button" class="folder-header-grip" aria-label="Drag ' + escapeHtml(folder.name) + ' into a folder" title="Drag into a folder">' + icon("gripDots", 20) + "</button>" : "") +
       "</div>" +
       '<div class="folder-accordion-body">' + bodyHtml +
       "</div>" +
@@ -106898,7 +106929,14 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   // place, and an explicit map.dragging.disable()/enable() pair for the
   // map specifically, independent of anything preventDefault() does.
   function setupDragToFolder(listEl, config) {
-    // config: { itemSelector, getItemId, assignToFolder(itemId, folderId) }
+    // config: { itemSelector, getItemId, assignToFolder(itemId, folderId),
+    //   handleSelector?, ownHandleSelector?, isValidDropTarget? }
+    // handleSelector: the grip that starts a drag (default .card-drag-handle).
+    // ownHandleSelector: when set, the handle must sit inside the element
+    //   matching this selector within the item itself (a folder's own header,
+    //   so a child card's or nested folder's grip never starts the parent's drag).
+    // isValidDropTarget(targetHeader, itemId): when set, only targets it
+    //   approves are highlighted or accepted as a drop.
     listEl.querySelectorAll(config.itemSelector).forEach((itemEl) => {
       itemEl.addEventListener("pointerdown", (e) => {
         // Excludes the smaller action buttons (favorite, edit, share,
@@ -106914,8 +106952,19 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         // on the card, a long press still drags with a mouse; on touch screens
         // the card body is left to scroll the list, and the handle is the way to drag.
         if (e.target.closest(".itinerary-draggable-item, .itinerary-day-item")) return; // reordered by the itinerary drag instead
-        const fromHandle = !!e.target.closest(".card-drag-handle");
-        if (!fromHandle && itemEl.querySelector(".card-header-grip")) return; // waypoint cards: only the handle drags
+        const fromHandle = !!e.target.closest(config.handleSelector || ".card-drag-handle");
+        // A folder drag starts only from the folder's OWN header grip --
+        // a child card's or nested folder's grip is inside this accordion
+        // too, and must not start the parent folder moving instead.
+        if (config.ownHandleSelector && fromHandle) {
+          const ownHeader = itemEl.querySelector(config.ownHandleSelector);
+          const handle = e.target.closest(config.handleSelector || ".card-drag-handle");
+          if (!ownHeader || !handle || !ownHeader.contains(handle)) return;
+        }
+        const hasOwnHandle = config.ownHandleSelector
+          ? !!itemEl.querySelector(config.ownHandleSelector + " " + (config.handleSelector || ".card-drag-handle"))
+          : !!itemEl.querySelector(".card-header-grip");
+        if (!fromHandle && hasOwnHandle) return; // only the handle drags
         if (!fromHandle && e.target.closest("button, input, a, select, textarea") && !e.target.closest(".card-main-icon") && !e.target.closest(".card-title-row")) return;
         if (!fromHandle && e.pointerType !== "mouse") return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -106956,9 +107005,12 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           // A mirrored folder is a view, not a place to file anything --
           // never offer it as a drop target.
           const folderHeader = under ? under.closest(".folder-accordion-header:not([data-mirror])") : null;
-          if (currentDropTarget && currentDropTarget !== folderHeader) currentDropTarget.classList.remove("drop-target-hover");
-          if (folderHeader) folderHeader.classList.add("drop-target-hover");
-          currentDropTarget = folderHeader;
+          // An invalid target (a folder's own header, one of its descendants,
+          // a geo folder, an itinerary) never highlights and never accepts.
+          const validHeader = folderHeader && (!config.isValidDropTarget || config.isValidDropTarget(folderHeader, itemId)) ? folderHeader : null;
+          if (currentDropTarget && currentDropTarget !== validHeader) currentDropTarget.classList.remove("drop-target-hover");
+          if (validHeader) validHeader.classList.add("drop-target-hover");
+          currentDropTarget = validHeader;
         }
 
         function stopAutoScroll() {
@@ -107076,7 +107128,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   function bindFolderAccordionEvents() {
     panelList.querySelectorAll(".folder-accordion-header").forEach((header) => {
       header.addEventListener("click", (e) => {
-        if (e.target.closest("[data-action='folder-rename']") || e.target.closest("[data-action='ai-story']") || e.target.closest("[data-action='folder-toggle-visibility']") || e.target.closest("[data-action='folder-share']")) return;
+        if (e.target.closest(".folder-header-grip") || e.target.closest("[data-action='folder-rename']") || e.target.closest("[data-action='ai-story']") || e.target.closest("[data-action='folder-toggle-visibility']") || e.target.closest("[data-action='folder-share']")) return;
         const id = header.dataset.id;
         if (header.dataset.mirror) {
           // A mirrored folder is a view, not a folder -- it just opens
@@ -111598,10 +111650,10 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const ungrouped = regionWaypoints.filter((w) => !w.folderId);
     const editingFolder = editingFolderId ? regionFolders.find((f) => f.id === editingFolderId) : null;
     const restFolders = regionFolders.filter((f) => !f.parentFolderId && f.id !== editingFolderId);
-    const restEntries = restFolders.map((f) => ({ name: f.name, html: folderAccordionHtml(f) }))
+    const restEntries = restFolders.map((f) => ({ name: f.name, html: folderAccordionHtml(f, { folderGrip: true }) }))
       .concat(ungrouped.map((w) => ({ name: w.name, html: cardHtml(w) })))
       .sort((a, b) => compareSortNames(a.name, b.name));
-    const entries = editingFolder ? [{ name: editingFolder.name, html: folderAccordionHtml(editingFolder) }].concat(restEntries) : restEntries;
+    const entries = editingFolder ? [{ name: editingFolder.name, html: folderAccordionHtml(editingFolder, { folderGrip: true }) }].concat(restEntries) : restEntries;
     panelList.innerHTML = entries.map((e) => e.html).join("");
     bindCardEvents();
     bindFolderAccordionEvents();
@@ -111626,6 +111678,40 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         saveWaypoints();
         renderList();
         showToast('Moved to "' + folder.name + '"');
+      },
+    });
+
+    // V671: drag a folder into another folder. The grip on a folder's
+    // header starts the drag; dropping on another folder's header nests
+    // it there. Invalid targets (itself, its own descendants, geo
+    // folders, itineraries and their days) never highlight, and the
+    // drop is refused again on arrival as a backstop.
+    setupDragToFolder(panelList, {
+      itemSelector: ".folder-accordion",
+      handleSelector: ".folder-header-grip",
+      ownHandleSelector: ":scope > .folder-accordion-header",
+      getItemId: (el) => {
+        const f = el.dataset.folderId && waypointFolders.find((x) => x.id === el.dataset.folderId);
+        return f && isFolderMovable(f) ? f.id : null;
+      },
+      isValidDropTarget: (headerEl, folderId) => {
+        const target = waypointFolders.find((f) => f.id === headerEl.dataset.id);
+        return isValidFolderDropTarget(folderId, target);
+      },
+      assignToFolder: (folderId, targetFolderId) => {
+        const folder = waypointFolders.find((f) => f.id === folderId);
+        const target = waypointFolders.find((f) => f.id === targetFolderId);
+        if (!folder || !target || folder.id === target.id) return;
+        if (!isValidFolderDropTarget(folderId, target)) {
+          showToast('"' + folder.name + '" can\u2019t go inside "' + target.name + '".');
+          renderList();
+          return;
+        }
+        folder.parentFolderId = target.id;
+        folder.updatedAt = Date.now();
+        saveWaypointFolders();
+        renderList();
+        showToast('Moved "' + folder.name + '" into "' + target.name + '"');
       },
     });
     refreshListFilterControls();
