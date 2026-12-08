@@ -738,6 +738,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   *{box-sizing:border-box;}
   html,body,#app{height:100%; margin:0;}
+  html{background:var(--bg);}
+  #app{height:100dvh;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg); color:var(--text); overflow:hidden;
@@ -756,7 +758,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
      shrinking outright, globally, for every icon in the app at once. */
   svg.icon{flex-shrink:0;}
 
-  #map{position:absolute; inset:0; z-index:0; background:var(--surface);}
+  #map{position:fixed; inset:0; z-index:0; background:var(--surface);}
   #map::before{content:""; position:absolute; inset:0; pointer-events:none; z-index:750;
     background:
       linear-gradient(to right, rgba(0,0,0,.25), transparent 80px),
@@ -84972,7 +84974,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "758";
+  const APP_VERSION = "759";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
