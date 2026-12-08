@@ -84959,7 +84959,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "755";
+  const APP_VERSION = "756";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -94537,6 +94537,7 @@ return maplibregl$1;
     sessionStorage.removeItem("mapapp:dropboxPkceVerifier");
     if (!state || state !== expectedState || !verifier) {
       dropboxStatusText.textContent = "Dropbox sign-in didn't come back as expected — try connecting again.";
+      setTimeout(() => showErrorToast("Dropbox sign-in didn't come back as expected — try connecting again.", true), 2000);
       return;
     }
     dropboxStatusText.textContent = "Finishing Dropbox sign-in…";
@@ -94547,6 +94548,8 @@ return maplibregl$1;
       await dropboxRefreshAccountName();
       dropboxStatusText.textContent = "Connected to Dropbox.";
       await syncDropboxUI();
+      const connectedName = (await safeLocalStorageGet(DROPBOX_ACCOUNT_KEY)) || "";
+      setTimeout(() => showToast("Connected to Dropbox successfully" + (connectedName ? " as " + connectedName : "") + ".", false, true, 6000), 2000);
     } catch (e) {
       console.error("[dropbox] sign-in failed:", e);
       const reason = describeBackendSyncError(e, "Dropbox");
