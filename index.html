@@ -2698,6 +2698,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tile-download-progress-bar-fill{height:100%; background:#7c3aed; border-radius:4px; transition:width .2s;}
   .tile-download-percent{font-size:12px; font-weight:700; color:var(--text-mute); flex-shrink:0; width:36px; text-align:right;}
   .tile-download-stats-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-mute); margin-bottom:10px;}
+  .dropbox-sync-progress-row{display:flex; align-items:center; gap:10px; margin:10px 0 6px;}
+  .dropbox-sync-progress-bar-track{flex:1; height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden;}
+  .dropbox-sync-progress-bar-fill{height:100%; background:#22d3ee; border-radius:4px; transition:width .2s;}
+  .dropbox-sync-percent{font-size:12px; font-weight:700; color:var(--text-mute); flex-shrink:0; width:36px; text-align:right;}
+  .dropbox-sync-stats-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-mute); margin-bottom:4px;}
   .directions-mode-row{display:flex; gap:8px; margin-bottom:16px;}
   .directions-mode-btn{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px;
     border-radius:10px; border:1.5px solid var(--field-border); background:none; color:var(--text-dim); font-size:12px; cursor:pointer;}
@@ -3933,6 +3938,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
               <button class="home-action-btn" id="dropboxSyncBtn">Sync</button>
               <button class="home-action-btn danger" id="dropboxForcePushBtn">Push (overwrite)</button>
               <button class="home-action-btn danger" id="dropboxForcePullBtn">Pull (overwrite)</button>
+            </div>
+            <div class="dropbox-sync-progress-row" id="dropboxSyncProgressRow" style="display:none;">
+              <div class="dropbox-sync-progress-bar-track"><div class="dropbox-sync-progress-bar-fill" id="dropboxSyncProgressFill" style="width:0%;"></div></div>
+              <span class="dropbox-sync-percent" id="dropboxSyncPercent">0%</span>
+            </div>
+            <div class="dropbox-sync-stats-row" id="dropboxSyncStatsRow" style="display:none;">
+              <span id="dropboxSyncCountText">0 of 0</span>
+              <span id="dropboxSyncPhaseText"></span>
             </div>
             <p class="layers-hint" id="dropboxStatusText" style="margin-top:6px;"></p>
           </div>
@@ -84959,7 +84972,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "757";
+  const APP_VERSION = "758";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -92405,7 +92418,7 @@ return maplibregl$1;
     return rehydratePhotoRef(ctx.owner, ctx.repo, repoPath);
   }
 
-  async function mergeBackupPayload(payload, repoContext) {
+  async function mergeBackupPayload(payload, repoContext, onProgress) {
     if (!payload || typeof payload !== "object") {
       throw new Error("Not a recognized WayPointify backup file (expected a JSON object, got " + (payload === null ? "null" : typeof payload) + ").");
     }
@@ -92497,6 +92510,7 @@ return maplibregl$1;
     const toApply = [];
     const toUnionPhotos = []; // { existingWp, incomingPhotos } -- overall update skipped, but might still carry a photo the local copy is missing
     for (const wp of payload.waypoints) {
+      if (onProgress) onProgress();
       if (!wp || !wp.id || typeof wp.lat !== "number" || typeof wp.lng !== "number") { skipped++; continue; }
       if (deletedWaypointSet.has(wp.id)) { skipped++; continue; } // deleted somewhere -- don't resurrect it
 
@@ -92608,6 +92622,7 @@ return maplibregl$1;
     let waypointFoldersAdded = 0, waypointFoldersUpdated = 0, waypointFoldersSkipped = 0;
     if (Array.isArray(payload.waypointFolders)) {
       payload.waypointFolders.forEach((f) => {
+        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { waypointFoldersSkipped++; return; }
         if (deletedWaypointFolderSet.has(f.id)) { waypointFoldersSkipped++; return; }
         const existingIndex = waypointFolders.findIndex((existing) => existing.id === f.id);
@@ -92636,6 +92651,7 @@ return maplibregl$1;
     let routesAdded = 0, routesUpdated = 0, routesSkipped = 0;
     if (Array.isArray(payload.rides)) {
       payload.rides.forEach((r) => {
+        if (onProgress) onProgress();
         if (!r || !r.id || !Array.isArray(r.points) || typeof r.distanceMeters !== "number") { routesSkipped++; return; }
         if (deletedRideSet.has(r.id)) { routesSkipped++; return; }
         const existingIndex = rides.findIndex((existing) => existing.id === r.id);
@@ -92661,6 +92677,7 @@ return maplibregl$1;
     let rideFoldersAdded = 0, rideFoldersUpdated = 0, rideFoldersSkipped = 0;
     if (Array.isArray(payload.rideFolders)) {
       payload.rideFolders.forEach((f) => {
+        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { rideFoldersSkipped++; return; }
         if (deletedRideFolderSet.has(f.id)) { rideFoldersSkipped++; return; }
         const existingIndex = rideFolders.findIndex((existing) => existing.id === f.id);
@@ -92686,6 +92703,7 @@ return maplibregl$1;
     let measurementsAdded = 0, measurementsUpdated = 0, measurementsSkipped = 0;
     if (Array.isArray(payload.measurements)) {
       payload.measurements.forEach((m) => {
+        if (onProgress) onProgress();
         if (!m || !m.id || !Array.isArray(m.points)) { measurementsSkipped++; return; }
         if (deletedMeasurementSet.has(m.id)) { measurementsSkipped++; return; }
         const existingIndex = measurements.findIndex((existing) => existing.id === m.id);
@@ -92713,6 +92731,7 @@ return maplibregl$1;
     let measurementFoldersAdded = 0, measurementFoldersUpdated = 0, measurementFoldersSkipped = 0;
     if (Array.isArray(payload.measurementFolders)) {
       payload.measurementFolders.forEach((f) => {
+        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { measurementFoldersSkipped++; return; }
         if (deletedMeasurementFolderSet.has(f.id)) { measurementFoldersSkipped++; return; }
         const existingIndex = measurementFolders.findIndex((existing) => existing.id === f.id);
@@ -93982,7 +94001,10 @@ return maplibregl$1;
   // fileExists(path) says whether it is already there. The cache is
   // passed in and returned for the caller to save. Returns the same
   // shape: { anyUploaded, anyFailed, cache, failures }.
-  async function uploadWaypointPhotosWithBackend(cache, putFile, fileExists) {
+  // Photos that still need uploading to a backend (shared by the
+  // scan, which counts them, and the uploader, which uploads them --
+  // one computation, so the scan total and the upload agree).
+  function collectPhotosToUpload(cache) {
     const needsUpload = [];
     const seenHashes = new Set();
     for (const wp of waypoints) {
@@ -94010,6 +94032,11 @@ return maplibregl$1;
         needsUpload.push({ hash, base64Data, path: "images/" + hash + "." + ext, waypointId: wp.id, waypointName: wp.name, dataUrl: src });
       }
     }
+    return needsUpload;
+  }
+
+  async function uploadWaypointPhotosWithBackend(cache, putFile, fileExists, onProgress) {
+    const needsUpload = collectPhotosToUpload(cache);
     let anyUploaded = false;
     let anyFailed = false;
     const failures = [];
@@ -94020,6 +94047,7 @@ return maplibregl$1;
         item.base64Data = null;
         cache[item.hash] = item.path;
         anyUploaded = true;
+        if (onProgress) onProgress();
       } catch (e) {
         // Same reasoning as the GitHub uploader: the filename is the
         // content hash, so a file already at this path IS this photo --
@@ -94029,6 +94057,7 @@ return maplibregl$1;
         if (existsAlready) {
           cache[item.hash] = item.path;
           anyUploaded = true;
+          if (onProgress) onProgress();
         } else {
           console.error("[sync] failed to upload photo " + item.path, e);
           anyFailed = true;
@@ -94688,14 +94717,64 @@ return maplibregl$1;
     await syncDropboxUI();
   }
 
-  async function performDropboxPull() {
+  // ---- Dropbox sync progress (V758) ----
+  // "Items" = waypoints + rides + measurements + folders (local and
+  // remote) + photos to upload. The scan counts them before the sync
+  // starts; the bar and the "X of Y" count climb as each one is done.
+  const dropboxSyncProgress = { total: 0, done: 0 };
+  function dropboxSyncProgressRender(phase) {
+    const row = document.getElementById("dropboxSyncProgressRow");
+    const stats = document.getElementById("dropboxSyncStatsRow");
+    const fill = document.getElementById("dropboxSyncProgressFill");
+    const pct = document.getElementById("dropboxSyncPercent");
+    const count = document.getElementById("dropboxSyncCountText");
+    const phaseEl = document.getElementById("dropboxSyncPhaseText");
+    if (!row || !fill || !pct || !count) return;
+    row.style.display = "";
+    if (stats) stats.style.display = "";
+    const total = dropboxSyncProgress.total || 0;
+    const done = Math.min(dropboxSyncProgress.done, total);
+    fill.style.width = (total > 0 ? (done / total * 100) : 0) + "%";
+    pct.textContent = (total > 0 ? Math.round(done / total * 100) : 0) + "%";
+    count.textContent = done + " of " + total;
+    if (phaseEl && phase !== undefined) phaseEl.textContent = phase;
+  }
+  function dropboxSyncProgressStart(total, phase) {
+    dropboxSyncProgress.total = total;
+    dropboxSyncProgress.done = 0;
+    dropboxSyncProgressRender(phase);
+  }
+  function dropboxSyncProgressAdd(n, phase) {
+    dropboxSyncProgress.done += (n || 0);
+    dropboxSyncProgressRender(phase);
+  }
+  function dropboxSyncProgressHide() {
+    const row = document.getElementById("dropboxSyncProgressRow");
+    const stats = document.getElementById("dropboxSyncStatsRow");
+    if (row) row.style.display = "none";
+    if (stats) stats.style.display = "none";
+  }
+  function dropboxSyncCountPayloadItems(payload) {
+    if (!payload || typeof payload !== "object") return 0;
+    const n = (a) => Array.isArray(a) ? a.length : 0;
+    return n(payload.waypoints) + n(payload.rides) + n(payload.measurements)
+      + n(payload.waypointFolders) + n(payload.rideFolders) + n(payload.measurementFolders);
+  }
+  function dropboxSyncCountLocalItems() {
+    return waypoints.length + rides.length + measurements.length
+      + waypointFolders.length + rideFolders.length + measurementFolders.length;
+  }
+
+    async function performDropboxPull(preloadedBuf, onProgress) {
     if (!(await dropboxIsConnected())) { dropboxStatusText.textContent = "Connect Dropbox first."; return { ok: false, reason: "Connect Dropbox first." }; }
     dropboxStatusText.textContent = "Pulling…";
     try {
-      const buf = await dropboxDownload(DROPBOX_DATA_FILE);
+      // preloadedBuf is the file the scan already downloaded (so the
+      // sync downloads waypoints.json once, not twice).
+      const buf = (preloadedBuf !== undefined) ? preloadedBuf : await dropboxDownload(DROPBOX_DATA_FILE);
       if (!buf) {
         dropboxStatusText.textContent = "No waypoints.json in Dropbox yet — sync again to create it.";
-        return { ok: true, reason: null };
+        return { ok: true, reason: null, remoteCount: 0 };
       }
       let payload;
       try { payload = JSON.parse(stripBom(new TextDecoder().decode(buf))); }
@@ -94706,10 +94785,10 @@ return maplibregl$1;
         return { ok: false, reason: "That file isn't valid WayPointify data." };
       }
       dropboxStatusText.textContent = "Merging…";
-      await mergeBackupPayload(payload, { fetchPhoto: dropboxFetchPhoto });
+      await mergeBackupPayload(payload, { fetchPhoto: dropboxFetchPhoto }, onProgress);
       await repairUnresolvedSyncPhotoRefs(dropboxFetchPhoto);
       dropboxStatusText.textContent = "Pulled just now.";
-      return { ok: true, reason: null };
+      return { ok: true, reason: null, remoteCount: dropboxSyncCountPayloadItems(payload) };
     } catch (e) {
       console.error("[dropbox pull] error:", e);
       const reason = describeBackendSyncError(e, "Dropbox");
@@ -94719,12 +94798,12 @@ return maplibregl$1;
     }
   }
 
-  async function performDropboxPush() {
+    async function performDropboxPush(onProgress) {
     if (!(await dropboxIsConnected())) { showToast("Connect Dropbox first.", false, true); return false; }
     try {
       dropboxStatusText.textContent = "Uploading photos…";
       const cache = await loadPhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY);
-      const photoResult = await uploadWaypointPhotosWithBackend(cache, dropboxPutPhoto, dropboxPhotoExists);
+      const photoResult = await uploadWaypointPhotosWithBackend(cache, dropboxPutPhoto, dropboxPhotoExists, onProgress);
       reportPhotoUploadFailures(photoResult);
       if (photoResult.anyUploaded) await savePhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY, photoResult.cache);
       dropboxStatusText.textContent = "Pushing…";
@@ -94741,18 +94820,59 @@ return maplibregl$1;
     }
   }
 
-  async function performDropboxSync() {
+    async function performDropboxSync() {
     dropboxSyncBtn.disabled = true;
     await ensureAllPhotoMeta();
-    const pullResult = await performDropboxPull();
+    dropboxStatusText.textContent = "Scanning…";
+    // ---- Initial scan: count everything the sync will touch, so the
+    // bar and the "X of Y" have a real total before the sync starts.
+    // Local items + remote items (waypoints.json, downloaded once here
+    // and reused by the pull) + photos still to upload.
+    const localCount = dropboxSyncCountLocalItems();
+    let remoteBuf = null;
+    let remoteCount = 0;
+    let remotePayload = null;
+    try {
+      remoteBuf = await dropboxDownload(DROPBOX_DATA_FILE);
+      if (remoteBuf) {
+        remotePayload = JSON.parse(stripBom(new TextDecoder().decode(remoteBuf)));
+        remoteCount = dropboxSyncCountPayloadItems(remotePayload);
+      }
+    } catch (scanErr) {
+      console.error("[dropbox scan] couldn't read the Dropbox file:", scanErr);
+      dropboxStatusText.textContent = "Couldn't read the Dropbox file — check the connection and try again.";
+      showErrorToast("Couldn't read the Dropbox file.", true);
+      dropboxSyncBtn.disabled = false;
+      return;
+    }
+    const photoCache = await loadPhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY);
+    const photosToUpload = collectPhotosToUpload(photoCache).length;
+    const total = localCount + remoteCount + photosToUpload;
+    dropboxSyncProgressStart(total, "Scanning…");
+    dropboxStatusText.textContent = total > 0
+      ? "Found " + total + " item" + (total === 1 ? "" : "s") + " to sync."
+      : "Nothing to sync.";
+    const onProgress = () => dropboxSyncProgressAdd(1);
+    const pullResult = await performDropboxPull(remoteBuf, onProgress);
     if (!pullResult.ok) {
       dropboxSyncBtn.disabled = false;
+      dropboxSyncProgressHide();
       showToast("Sync stopped (nothing was pushed, to avoid overwriting Dropbox with an incomplete list): " + pullResult.reason, false, true);
       return;
     }
-    const pushed = await performDropboxPush();
+    const pushed = await performDropboxPush(onProgress);
     dropboxSyncBtn.disabled = false;
-    if (pushed) { dropboxStatusText.textContent = "Synced just now."; showToast("Synced with Dropbox."); }
+    if (pushed) {
+      // The data-file upload carries the local items; the bar and the
+      // count land on the total here so the sync ends exactly at "Y of Y".
+      dropboxSyncProgress.total = total;
+      dropboxSyncProgress.done = total;
+      dropboxSyncProgressRender("Sync completed");
+      dropboxStatusText.textContent = "Sync completed.";
+      showToast("Sync completed — " + total + " item" + (total === 1 ? "" : "s") + " synced.");
+    } else {
+      dropboxSyncProgressHide();
+    }
   }
 
   async function performDropboxForcePush() {
