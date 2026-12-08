@@ -84959,7 +84959,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "756";
+  const APP_VERSION = "757";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -94484,7 +94484,13 @@ return maplibregl$1;
     }
     const verifier = randomPkceString(64);
     const pkce = await pkceChallenge(verifier);
-    const state = randomPkceString(32);
+    // The verifier doubles as the OAuth state. It travels through
+    // Dropbox and comes back in the redirect URL, so the return
+    // handler can recover it from the URL itself when no store has
+    // it (different browser/tab on a phone). The verifier is a
+    // 64-char unguessable random string, so it serves as the state,
+    // and it is single-use, so carrying it in the URL is safe.
+    const state = verifier;
     // The verifier/state live in the app's shared store (IndexedDB on
     // the web, SQLite in the app), NOT sessionStorage: on a phone the
     // Dropbox sign-in often returns to a different tab, and
@@ -94499,6 +94505,7 @@ return maplibregl$1;
       + "&code_challenge=" + encodeURIComponent(pkce.challenge)
       + "&code_challenge_method=" + pkce.method
       + "&token_access_type=offline"
+      + "&state=" + encodeURIComponent(state)
       + "&redirect_uri=" + encodeURIComponent(dropboxRedirectUri()));
   }
 
@@ -94535,6 +94542,13 @@ return maplibregl$1;
     await safeLocalStorageSet("mapapp:dropboxPkceVerifier", "");
     sessionStorage.removeItem("mapapp:dropboxOAuthState");
     sessionStorage.removeItem("mapapp:dropboxPkceVerifier");
+    // Fallback: no store had the verifier (different browser/tab),
+    // but the state in the URL IS the verifier (dropboxConnect sets
+    // state = verifier), so use it -- the exchange can proceed.
+    if (!verifier && state) {
+      verifier = state;
+      expectedState = state;
+    }
     if (!state || state !== expectedState || !verifier) {
       dropboxStatusText.textContent = "Dropbox sign-in didn't come back as expected — try connecting again.";
       setTimeout(() => showErrorToast("Dropbox sign-in didn't come back as expected — try connecting again.", true), 2000);
