@@ -84959,7 +84959,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "754";
+  const APP_VERSION = "755";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -94485,11 +94485,14 @@ return maplibregl$1;
     const verifier = randomPkceString(64);
     const pkce = await pkceChallenge(verifier);
     const state = randomPkceString(32);
-    sessionStorage.setItem("mapapp:dropboxPkceVerifier", verifier);
-    sessionStorage.setItem("mapapp:dropboxOAuthState", state);
-    // Same tab: the verifier lives in this tab's sessionStorage, and
-    // Dropbox returns here. The app's data is already persisted, so
-    // leaving and coming back loses nothing.
+    // The verifier/state live in the app's shared store (IndexedDB on
+    // the web, SQLite in the app), NOT sessionStorage: on a phone the
+    // Dropbox sign-in often returns to a different tab, and
+    // sessionStorage is per-tab, so the returning tab would have no
+    // verifier and the exchange would fail. Awaited before navigating
+    // so the values are definitely saved before we leave.
+    await safeLocalStorageSet("mapapp:dropboxPkceVerifier", verifier);
+    await safeLocalStorageSet("mapapp:dropboxOAuthState", state);
     location.assign(DROPBOX_AUTHORIZE_URL
       + "?client_id=" + encodeURIComponent(appKey)
       + "&response_type=code"
@@ -94522,8 +94525,14 @@ return maplibregl$1;
     // Strip the code from the address bar either way, so a reload doesn't
     // try to exchange the same single-use code twice.
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* address bar keeps the code -- harmless */ }
-    const expectedState = sessionStorage.getItem("mapapp:dropboxOAuthState");
-    const verifier = sessionStorage.getItem("mapapp:dropboxPkceVerifier");
+    // Read from the shared store (V755); fall back to sessionStorage
+    // for a flow started on V754, which kept them there.
+    let expectedState = await safeLocalStorageGet("mapapp:dropboxOAuthState");
+    let verifier = await safeLocalStorageGet("mapapp:dropboxPkceVerifier");
+    if (!expectedState) expectedState = sessionStorage.getItem("mapapp:dropboxOAuthState");
+    if (!verifier) verifier = sessionStorage.getItem("mapapp:dropboxPkceVerifier");
+    await safeLocalStorageSet("mapapp:dropboxOAuthState", "");
+    await safeLocalStorageSet("mapapp:dropboxPkceVerifier", "");
     sessionStorage.removeItem("mapapp:dropboxOAuthState");
     sessionStorage.removeItem("mapapp:dropboxPkceVerifier");
     if (!state || state !== expectedState || !verifier) {
