@@ -84974,7 +84974,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "759";
+  const APP_VERSION = "760";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -86816,6 +86816,36 @@ return maplibregl$1;
     maxBounds: WORLD_BOUNDS,
     maxBoundsViscosity: 1.0
   }).setView([45.4215, -75.6972], 11);
+
+  // ---- Keep Leaflet's tiles filling the whole map container (V760) ----
+  // Leaflet measures the container at creation and on window resize
+  // only. On iOS the viewport can grow after load (browser chrome
+  // hiding, safe area applying) without a window resize event -- only
+  // the visual viewport fires -- so Leaflet's internal size stays
+  // ~40pt short and the tiles stop above the bottom, leaving a band
+  // of the container background (--surface: white in Light, grey in
+  // Grey). Re-measure whenever the viewport really changes, on
+  // rotation, and shortly after load once it has settled.
+  (function () {
+    var lastH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var timer = null;
+    function refreshMapSize() {
+      try { map.invalidateSize(); } catch (e) {}
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () {
+        var h = window.visualViewport.height;
+        if (Math.abs(h - lastH) > 1) {
+          lastH = h;
+          clearTimeout(timer);
+          timer = setTimeout(refreshMapSize, 80);
+        }
+      });
+    }
+    window.addEventListener("orientationchange", function () { setTimeout(refreshMapSize, 250); });
+    setTimeout(refreshMapSize, 600);
+    setTimeout(refreshMapSize, 1600);
+  })();
 
   /* ================================================================ */
   /*  Map rotation -- MapApp's own implementation for Leaflet 1.9.4   */
