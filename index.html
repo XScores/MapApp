@@ -84980,7 +84980,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "766";
+  const APP_VERSION = "767";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -86927,9 +86927,17 @@ return maplibregl$1;
     // rotates about the centre, and so Leaflet's drag scale detection, which
     // skips zero-size parents, never sees the rotation); the inner box puts
     // the pane's origin back at the map's top-left corner.
-    const sizeShift = () => { const s = map.getSize(); shift.style.left = (-s.x / 2) + "px"; shift.style.top = (-s.y / 2) + "px"; };
+    const sizeShift = () => { const c = map.getContainer(); shift.style.left = (-c.clientWidth / 2) + "px"; shift.style.top = (-c.clientHeight / 2) + "px"; };
     sizeShift();
     map.on("resize", sizeShift);
+    // V767: recalculate the shift whenever the container itself
+    // resizes (Safari viewport settling, toolbar, rotation) -- not
+    // only when Leaflet notices a size change, because a stale
+    // Leaflet size notices nothing and the shift stays wrong.
+    if (window.ResizeObserver) {
+      var rotRO = new ResizeObserver(function () { sizeShift(); });
+      rotRO.observe(container);
+    }
 
     // ---- Coordinate conversions: public "container points" are screen points ----
     const origC2L = map.containerPointToLayerPoint, origL2C = map.layerPointToContainerPoint;
