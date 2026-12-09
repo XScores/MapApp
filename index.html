@@ -746,19 +746,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html,body{height:100%; width:100%; margin:0; padding:0; overflow:hidden;}
   html{background:var(--bg);}
   #app{position:fixed; inset:0; width:100%; height:100%; overflow:hidden;}
-  /* V770: home-screen (standalone) full-screen fix. On iOS 26 a home-screen
-     web app with viewport-fit=cover and a translucent status bar draws from
-     the very top of the screen, but WebKit makes the viewport shorter by the
-     status-bar height, so every position:fixed layer (the map included) ends
-     that far above the bottom of the screen and the page background shows as
-     a band behind the home indicator. When that short viewport is measured
-     (see the script after #app), #app is stretched to the real screen
-     height and becomes the containing block for its fixed children
-     (transform), so the map, the bottom controls and the sheets all reach
-     the bottom edge again; env(safe-area-inset-bottom) then lines up with
-     the home indicator as intended. Browsers without the bug are untouched. */
-  html.vp-fix #app{height:calc(100% + var(--vp-gap, 0px)); bottom:auto; transform:translateZ(0);}
-  html.vp-fix, html.vp-fix body{background:#000;}
+  /* V771: Home Screen full-screen fix (iOS 26, WebKit bug 301108). A Home
+     Screen web app with viewport-fit=cover and the black-translucent status
+     bar starts at the top of the screen, but iOS lays it out one status-bar
+     height short whenever the document is shorter than the screen, and the
+     strip below is never painted (no CSS or JS can draw there). Every layer
+     of this app is position:fixed, so the document itself has no height and
+     always triggers it. Giving the root the full screen height makes iOS
+     give the app the whole screen. min() caps it at 100lvh so it can never
+     make the page taller than the screen (no scrolling) where the bug is
+     absent. overflow:hidden on html/body is lifted only here, because it
+     keeps the short layout. */
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    html{min-height:100vh; min-height:min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); overflow:visible; overscroll-behavior:none;}
+    body{overflow:visible; overscroll-behavior:none;}
+  }
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg); color:var(--text); overflow:hidden;
@@ -5741,56 +5743,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </div>
 
 <script>
-/* V770: measure the real full-screen height of a home-screen web app and
-   stretch #app to it when WebKit hands us a viewport that is shorter than
-   the screen (iOS 26 standalone bug). Runs before the app script so the map
-   is created at the right size. Only acts when:
-     - the page runs as a home-screen app (standalone / fullscreen),
-     - the window is as wide as the screen (not Split View or Slide Over),
-     - the fixed-position viewport is between 2 and 120 CSS px shorter than
-       the screen in the current orientation. */
+/* V771: with overflow lifted on the Home Screen (see the V771 CSS note),
+   keep the page pinned at the top in case iOS ever lets it scroll. */
 (function () {
-  var root = document.documentElement;
-  function isStandalone() {
-    try {
-      return navigator.standalone === true ||
-        (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
-    } catch (e) { return false; }
-  }
-  function fixedViewportHeight() {
-    var p = document.createElement("div");
-    p.style.cssText = "position:fixed;top:0;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;";
-    document.body.appendChild(p);
-    var h = p.getBoundingClientRect().height;
-    p.remove();
-    return h;
-  }
-  function measure() {
-    if (!isStandalone() || !window.screen) { root.classList.remove("vp-fix"); return; }
-    var sw = screen.width, sh = screen.height;
-    var landscape = window.innerWidth > window.innerHeight;
-    var fullW = landscape ? Math.max(sw, sh) : Math.min(sw, sh);
-    var fullH = landscape ? Math.min(sw, sh) : Math.max(sw, sh);
-    if (Math.abs(window.innerWidth - fullW) > 2) { root.classList.remove("vp-fix"); return; }
-    var gap = Math.round(fullH - fixedViewportHeight());
-    if (gap > 2 && gap <= 120) {
-      root.style.setProperty("--vp-gap", gap + "px");
-      root.classList.add("vp-fix");
-    } else {
-      root.classList.remove("vp-fix");
-      root.style.removeProperty("--vp-gap");
-    }
-  }
-  var t = null;
-  function later(ms) { clearTimeout(t); t = setTimeout(measure, ms); }
-  measure();
-  window.addEventListener("resize", function () { later(60); });
-  window.addEventListener("orientationchange", function () { later(300); });
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { later(60); });
-  window.addEventListener("pageshow", function () { later(60); });
-  setTimeout(measure, 400);
-  setTimeout(measure, 1500);
-  window.__mapappViewportFix = measure;
+  var sa = false;
+  try { sa = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches; } catch (e) {}
+  if (!sa) return;
+  window.addEventListener("scroll", function () {
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  }, { passive: true });
 })();
 </script>
 <script>
@@ -85047,7 +85008,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "770";
+  const APP_VERSION = "771";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
