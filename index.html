@@ -84980,7 +84980,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "764";
+  const APP_VERSION = "765";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -86864,6 +86864,31 @@ return maplibregl$1;
     // V764: late re-measure -- the viewport can settle after 1600ms
     // on a real phone (toolbar hiding once the user first scrolls).
     setTimeout(refreshMapSize, 3000);
+    // V765: ResizeObserver -- fires whenever #map's own size actually
+    // changes (viewport growing, toolbar hiding, rotation), so the
+    // re-measure is driven by the real container, not by a timer.
+    if (window.ResizeObserver) {
+      var roTimer = null;
+      var ro = new ResizeObserver(function () {
+        clearTimeout(roTimer);
+        roTimer = setTimeout(refreshMapSize, 80);
+      });
+      ro.observe(map.getContainer());
+    }
+    // V765: size-sync loop -- for the first 10 seconds, compare the
+    // container's real height with Leaflet's internal size and force
+    // a re-measure whenever they differ. This catches the case where
+    // the container was already tall at creation but Leaflet measured
+    // it short, which no resize event ever reports.
+    var syncStart = Date.now();
+    var syncTimer = setInterval(function () {
+      try {
+        var realH = map.getContainer().clientHeight;
+        var leafH = map.getSize().y;
+        if (Math.abs(realH - leafH) > 2) refreshMapSize();
+      } catch (e) {}
+      if (Date.now() - syncStart > 10000) clearInterval(syncTimer);
+    }, 500);
   })();
 
   /* ================================================================ */
