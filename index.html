@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="manifest" href='data:application/manifest+json,%7B%22name%22%3A%22WayPointify%22%2C%22short_name%22%3A%22WayPointify%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D' />
 <script>
 /* V764: block iOS page pinch-zoom (gesturestart) now that the viewport
    meta no longer carries maximum-scale=1. The map's own two-finger
@@ -742,12 +743,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     --trash:#f59e0b; --link:#22d3ee; /* card trash icon and link colour */
   }
   *{box-sizing:border-box;}
-  html,body,#app{height:100%; margin:0;}
-  html{background:transparent;}
+  html,body,#app{height:100dvh; width:100%; margin:0; padding:0; overflow:hidden;}
+  html{background:var(--bg);}
   #app{height:100dvh;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:transparent; color:var(--text); overflow:hidden;
+    background:var(--bg); color:var(--text); overflow:hidden;
   }
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
   button{font:inherit; color:inherit; -webkit-appearance:none; appearance:none; background:none; border:none;}
@@ -3035,7 +3036,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     --btn-icon-bg-hover:#e5e5ea; --btn-icon-bg-active:#d1d1d6; --field-border:#86868b;
     --trash:#c66900; --link:#0066cc; /* a deeper orange on white (bright orange is about 2:1) */
   }
-  html.ui-apple body{background:transparent; color:#000;}
+  html.ui-apple body{background:var(--bg); color:#000;}
   html.ui-apple body, html.ui-apple button, html.ui-apple input, html.ui-apple select, html.ui-apple textarea{font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;}
   html.ui-apple .field-input::-webkit-calendar-picker-indicator, html.ui-apple input::-webkit-calendar-picker-indicator{filter:none;}
   /* The map screen's floating controls and bars: black (the owner's choice), with a fine light
@@ -3466,7 +3467,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     --sk-panel-shadow:0 8px 32px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.1);
   }
   html.ui-google body, html.ui-google button, html.ui-google input, html.ui-google select, html.ui-google textarea{font-family:Outfit, "Helvetica Neue", system-ui, sans-serif;}
-  html.ui-google body{background:transparent; color:#2d3748;}
+  html.ui-google body{background:var(--bg); color:#2d3748;}
 
   /* Surfaces: ScoreKeeper's slate steel modal and side menu */
   html.ui-google .modal-card{background:var(--sk-panel); border:3px solid #94a3b8; border-radius:15px; box-shadow:var(--sk-panel-shadow), 0 8px 24px rgba(0,0,0,.25);}
@@ -84980,7 +84981,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "767";
+  const APP_VERSION = "768";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
