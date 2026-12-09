@@ -17,7 +17,7 @@
   try {
     var uiStyle = localStorage.getItem("mapapp:uiStyle");
     if (uiStyle === "apple" || uiStyle === "google") document.documentElement.classList.add("ui-" + uiStyle);
-    if (uiStyle === "google") { var lf = document.createElement("link"); lf.id = "greyUiFont"; lf.rel = "stylesheet"; lf.href = "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap"; document.head.appendChild(lf); }
+    if (uiStyle === "google") { var lf = document.createElement("link"); lf.id = "robotoFont"; lf.rel = "stylesheet"; lf.href = "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"; document.head.appendChild(lf); }
   } catch (e) {}
   // A short history of past start-ups (newest first), for the diagnostics page.
   try {
@@ -893,13 +893,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
      (the topbar sits 14px from the edge); was centred. */
   .layers-panel{position:fixed; top:calc(76px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right)); width:440px; max-width:calc(100vw - 28px);
     max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow:hidden; flex-direction:column; background:rgba(15,23,42,.98);
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:14px; padding:14px 14px 14px 20px;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:14px; padding:14px;
     box-shadow:0 12px 28px rgba(0,0,0,.4); display:none; z-index:26;}
   .layers-panel.show{display:flex;}
   /* V688: the panel is a flex column that never scrolls, so the scrollbar
      starts under the header (was: the whole panel scrolled, and the bar ran
      through the sticky tabs header). Each tab body is the only scroller. */
-  .layers-panel-header{position:static; flex-shrink:0; margin:-14px -14px 12px -20px; padding:14px 14px 12px 20px;
+  .layers-panel-header{position:static; flex-shrink:0; margin:-14px -14px 12px; padding:14px 14px 12px;
     background:rgba(15,23,42,.98); z-index:1; display:flex; justify-content:space-between; align-items:center;}
   /* Same look as the other tabs (region and panel tabs): plain text, the active one underlined in orange. */
   .layers-tabs{display:flex; gap:16px; align-items:flex-end;}
@@ -908,7 +908,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .layers-tab:hover{color:var(--text-dim);}
   .layers-tab.active{color:var(--text); border-bottom-color:var(--amber-light);}
   .layers-panel-body.hidden{display:none;}
-  .layers-panel-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;}
+  .layers-panel-body{flex:1 1 auto; min-height:0; overflow-y:auto;}
   .layers-section + .layers-section{margin-top:14px; padding-top:14px; border-top:1px solid #1e293b;}
   .layers-section-title{font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-mute);
     font-weight:700; margin:0 0 8px;}
@@ -967,9 +967,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
     border:1px solid var(--border); color:var(--text-mute); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;}
   .token-visibility-btn:hover{color:var(--text-dim); border-color:rgba(var(--accent-rgb),.4);}
   .layers-option{display:flex; align-items:center; gap:9px; padding:6px 2px; cursor:pointer; font-size:13px; color:#e2e8f0;}
-  .layers-option-link-row{display:flex; align-items:center; gap:8px;}
-  .layers-option-link-row .layers-option{flex:1; min-width:0;}
-  .layers-option-link-row a{color:var(--cyan); font-size:11px; white-space:nowrap; flex-shrink:0;}
   .layers-option > span:last-child{flex:1; min-width:0;}
   .layers-option input{accent-color:var(--cyan); width:15px; height:15px; flex-shrink:0; cursor:pointer;}
   .layers-option .swatch{width:9px; height:9px; border-radius:3px; flex-shrink:0;}
@@ -978,8 +975,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .precision-res-head .swatch{width:9px; height:9px; border-radius:3px; flex-shrink:0;}
   .precision-res-value{margin-left:auto; font-size:12px; font-weight:600; color:var(--text-mute);}
   .precision-res-slider{width:100%; display:block; margin:0;}
-  html.ui-google input.field-input.precision-res-slider,
-  html.ui-apple input.field-input.precision-res-slider{background:none; border:none; border-radius:0; min-height:0;}
   .precision-res-ticks{position:relative; height:14px; font-size:11px; color:var(--text-mute); margin-top:1px;}
   .precision-res-ticks span{position:absolute; top:0; transform:translateX(-50%); line-height:1; white-space:nowrap;}
   .layers-option .live-dot{width:6px; height:6px; border-radius:50%; background:var(--green); flex-shrink:0;
@@ -1014,16 +1009,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .poi-marker-icon{background:none; border:none;}
   .poi-marker-inner{display:flex; align-items:center; justify-content:center; border-radius:50%;
     color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.55); border:3px solid #fff;}
-  /* Points of interest toggle grid (V717): two columns of category
-     toggles replacing the old quick-jump dropdown. Each cell is a
-     .layers-option label, so its checkbox renders as the panel's own
-     pill toggle in all three UIs. The fifth category (Viewpoints)
-     spans both columns on the third row. */
-  .poi-toggle-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-  .poi-toggle-cell{border:1px solid var(--border); border-radius:10px; background:var(--surface-2);
-    padding:8px 10px; margin:0;}
-  .poi-toggle-icon{display:inline-flex; flex-shrink:0; align-items:center; justify-content:center;}
-  .poi-toggle-name{flex:1; min-width:0;}
   .poi-popup{font-size:13px; min-width:140px;}
   .poi-popup strong{display:block; font-size:14px; margin-bottom:2px;}
   .poi-popup-type, .poi-popup-brand{color:var(--text-mute); font-size:12px; margin-top:1px; text-transform:capitalize;}
@@ -1062,10 +1047,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .home-action-btn:hover{background:var(--surface);}
   .home-action-btn.danger{color:var(--red);}
   .home-action-btn.picking-active{color:var(--amber); border-color:rgba(var(--accent-rgb),.6); background:rgba(var(--accent-rgb),.1);}
-  /* "Use current location" is on by default: the button shows its On state in the accent colour. */
-  .home-action-btn.on{color:var(--text); border-color:rgba(var(--accent-rgb),.8); background:rgba(var(--accent-rgb),.28);}
-  html.ui-apple .home-action-btn.on{background:rgba(0,102,204,.18); color:#0066cc;}
-  html.ui-google .home-action-btn.on{background:var(--sk-active); color:#fff; border-color:#1f5c8a;}
 
   .home-address-results{position:static; margin-top:8px; max-height:180px; display:none;}
 
@@ -1085,11 +1066,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .unit-slider{display:flex; align-items:center; gap:8px; flex-shrink:0;}
   .unit-slider-label{font-size:12px; color:var(--text-mute); font-variant-numeric:tabular-nums; min-width:36px; text-align:center; transition:color .15s;}
   .unit-slider-label.active{color:var(--text); font-weight:700;}
-  /* A 2-option toggle is never off: both sides use the "On"
-     background (blue in Grey/Light, orange in Dark, via
-     --accent-rgb). Only the knob moves to show the choice. V709. */
-  .unit-slider-switch{position:relative; width:42px; height:23px; border-radius:12px; background:rgba(var(--accent-rgb),.55);
-    border:1px solid rgba(var(--accent-rgb),.85); cursor:pointer; flex-shrink:0; padding:0; transition:background .15s, border-color .15s;}
+  .unit-slider-switch{position:relative; width:42px; height:23px; border-radius:12px; background:#5b6b82;
+    border:1px solid var(--field-border); cursor:pointer; flex-shrink:0; padding:0; transition:background .15s, border-color .15s;}
   .unit-slider-switch.imperial{background:rgba(var(--accent-rgb),.55); border-color:rgba(var(--accent-rgb),.85);}
   .unit-slider-thumb{position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
     background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.4); transition:transform .15s;}
@@ -1892,7 +1870,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     border-left:1px solid #1e293b; border-top-left-radius:14px; border-bottom-left-radius:14px; overflow:hidden; z-index:20; display:flex; flex-direction:column;
     transform:translateX(100%); transition:transform .28s ease;}
   .panel.open{transform:translateX(0); box-shadow:-20px 0 60px rgba(0,0,0,.5);}
-  .panel-header{display:flex; justify-content:space-between; align-items:center; padding:14px 16px 12px 12px; border-bottom:1px solid var(--border);}
+  .panel-header{display:flex; justify-content:space-between; align-items:center; padding:16px; border-bottom:1px solid var(--border);}
   .panel-header-actions{display:flex; align-items:center; gap:8px;}
   /* Same look as the region tabs (Personal, Canada, USA): plain text, the
      active tab underlined in orange. */
@@ -1902,7 +1880,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .panel-tab:hover{color:var(--text-dim);}
   .panel-tab.active{color:var(--text); border-bottom-color:var(--amber-light);}
   .panel-subtitle{font-size:12px; color:var(--text-mute); margin:0;}
-  .panel-subtitle-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 16px 0 12px;}
+  .panel-subtitle-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 16px 0;}
   .panel-subtitle-row .panel-subtitle{flex:1; min-width:0;}
   .list-filter-wrap{position:relative; flex-shrink:0;}
   .list-filter-btn{display:flex; align-items:center; gap:3px; background:var(--surface-2); border:1px solid var(--border);
@@ -1931,7 +1909,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #waypointNewTripBtn:hover{color:#c4b5fd;}
   .panel-sync-status{font-size:12px; color:var(--cyan); margin:0; text-align:right; opacity:0; transition:opacity .2s;}
   .panel-sync-status.show{opacity:1;}
-  .panel-search-row{display:flex; align-items:center; gap:8px; margin:12px 16px 0 12px; padding:8px 12px;
+  .panel-search-row{display:flex; align-items:center; gap:8px; margin:12px 16px 0; padding:8px 12px;
     background:var(--surface-2); border:1px solid var(--border); border-radius:10px;}
   .panel-search-row.hidden{display:none;}
   .panel-search-row .icon{color:var(--text-mute); flex-shrink:0; display:flex;}
@@ -3067,7 +3045,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-apple .toast{background:rgba(30,30,30,.92); color:#fff; border-radius:14px; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);}
   /* Tabs: iOS segmented controls (panel and Map Layers tabs) */
   html.ui-apple .panel-tabs, html.ui-apple .layers-tabs{flex:1 1 auto; min-width:0; background:rgba(118,118,128,.12); border-radius:9px; padding:2px; gap:2px; align-items:stretch;}
-  html.ui-apple .panel-tabs{padding-left:0;}
   html.ui-apple .panel-tab, html.ui-apple .layers-tab{flex:0 1 auto; white-space:nowrap; border-bottom:none; border-radius:7px; padding:6px 8px; min-height:32px; font-size:13px; font-weight:600; color:#000;}
   @media (max-width:430px){ html.ui-apple .layers-tab{font-size:12px; padding:6px 6px; letter-spacing:-.1px;} html.ui-apple .panel-tab{padding:6px 7px;} }
   html.ui-apple .panel-tab.active, html.ui-apple .layers-tab.active{background:#ffffff; box-shadow:0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04);}
@@ -3080,7 +3057,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     position:relative; cursor:pointer; transition:background .2s; flex-shrink:0; margin:0; box-sizing:border-box;}
   html.ui-apple .layers-option input[type="checkbox"]::before{content:""; position:absolute; top:1px; left:1px; width:27px; height:27px; border-radius:50%; background:#fff;
     box-shadow:0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition:transform .2s;}
-  html.ui-apple .layers-option input[type="checkbox"]:checked{background:#0066cc; border-color:#0066cc;}
+  html.ui-apple .layers-option input[type="checkbox"]:checked{background:#248a3d; border-color:#248a3d;}
   html.ui-apple .layers-option input[type="checkbox"]:checked::before{transform:translateX(21px);}
   html.ui-apple .layers-option{min-height:44px;}
   /* Day timeline: stops as light tints of the day colour; short trips keep a warning orange */
@@ -3354,7 +3331,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   html.ui-google .folder-picker-row.selected .story-format-checkbox{background:#1f5c8a; border-color:#1f5c8a; color:#fff;}
   /* All Grey UI toggles use the layer-checkbox switch (V637): the unit
      toggles and the picker-row indicators now match it. */
-  html.ui-google .unit-slider-switch{width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #3575ae, #1f5c8a); border:1px solid #1f5c8a; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
+  html.ui-google .unit-slider-switch{width:52px; height:32px; border-radius:16px; background:linear-gradient(180deg, #8a9096, #767c83); border:1px solid #5f656c; box-shadow:inset 0 2px 4px rgba(0,0,0,.28);}
   html.ui-google .unit-slider-thumb{top:50%; left:5px; width:20px; height:20px; margin-top:-10px; background:radial-gradient(circle at 35% 30%, #ffffff, #dcdcdc 55%, #b5b5b5); border:1px solid #8f959b; box-shadow:0 1px 3px rgba(0,0,0,.4);}
   html.ui-google .unit-slider-switch.imperial{background:linear-gradient(180deg, #3575ae, #1f5c8a); border-color:#1f5c8a;}
   html.ui-google .unit-slider-switch.imperial .unit-slider-thumb{transform:translateX(20px); background:radial-gradient(circle at 35% 30%, #ffffff, #e8f2fa 55%, #c2d8ea); border-color:#1f5c8a;}
@@ -3422,157 +3399,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* Settings: the style picker */
   .ui-style-row .directions-mode-btn b{font-size:13px;}
   .ui-style-row .directions-mode-btn small{font-size:10.5px; color:var(--text-mute);}
-
-  /* ---------- Grey UI: ScoreKeeper look (V703) ----------
-     The Grey UI's controls follow ScoreKeeper's Grey (stainless) theme:
-     bevelled radial-metal buttons with dark slate text, light-blue metal
-     for primary actions and selected states, recessed slate fields,
-     8px dropdowns whose list attaches below, slate modals with a 3px frame,
-     and the Outfit typeface. Values come from ScoreKeeper's stainless CSS.
-     Departures, for WCAG (worst case: the darkest slate, #cbd5e0):
-     field and dropdown edges are slate #64748b (3.2:1; ScoreKeeper's
-     #a0aec0 is 1.4:1), the accent blue is #3d6fa3 (3.5:1; ScoreKeeper's
-     #4a7fb5 is 2.8:1), Delete text is #742a2a and captions on metal are
-     #3a4557 (4.5:1 or more). Grey UI only; Light is unchanged. */
-  html.ui-google{
-    --bg:#c4cad2; --panel-bg:rgba(226,232,240,.98); --surface:#e2e8f0; --surface-2:#edf2f7;
-    --border:#a0aec0; --border-soft:#cbd5e0; --text:#2d3748; --text-dim:#4a5568; --text-mute:#4a5568;
-    --amber:#1e3a5f; --amber-light:#1e3a5f; --accent-rgb:61,111,163; --cyan:#3d6fa3; --link:#2c5282;
-    --field-border:#64748b; --btn-icon-bg-hover:#f7fafc; --btn-icon-bg-active:#cbd5e0;
-    --sk-metal:radial-gradient(circle at 30% 30%, #e2e8f0, #b0b8c0);
-    --sk-metal-hover:radial-gradient(circle at 30% 30%, #f7fafc, #cbd5e0);
-    --sk-metal-pressed:radial-gradient(circle at 70% 70%, #e2e8f0, #a0aab4);
-    --sk-active:radial-gradient(circle at 30% 30%, #90caf9, #64b5f6);
-    --sk-bevel:inset 0 1px 2px rgba(255,255,255,.8), inset 0 -1px 2px rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.3), 0 1px 0 rgba(255,255,255,.5);
-    --sk-bevel-hover:inset 0 1px 2px rgba(255,255,255,.9), inset 0 -1px 2px rgba(0,0,0,.2), 0 4px 8px rgba(0,0,0,.4);
-    --sk-bevel-pressed:inset 0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(255,255,255,.5);
-    --sk-active-shadow:inset 0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(255,255,255,.5), 0 0 15px rgba(144,202,249,.4);
-    --sk-field:radial-gradient(circle at 50% 0%, #f7fafc, #e2e8f0);
-    --sk-field-shadow:inset 0 2px 4px rgba(0,0,0,.1), 0 1px 0 rgba(255,255,255,.5);
-    --sk-panel:linear-gradient(145deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e0 100%);
-    --sk-panel-shadow:0 8px 32px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.1);
-  }
-  html.ui-google body, html.ui-google button, html.ui-google input, html.ui-google select, html.ui-google textarea{font-family:Outfit, "Helvetica Neue", system-ui, sans-serif;}
-  html.ui-google body{background:linear-gradient(180deg, #d0d5db 0%, #9ca3af 50%, #b0b8c0 100%); color:#2d3748;}
-
-  /* Surfaces: ScoreKeeper's slate steel modal and side menu */
-  html.ui-google .modal-card{background:var(--sk-panel); border:3px solid #94a3b8; border-radius:15px; box-shadow:var(--sk-panel-shadow), 0 8px 24px rgba(0,0,0,.25);}
-  html.ui-google .panel, html.ui-google .layers-panel{background:var(--sk-panel); border:3px solid #94a3b8; box-shadow:var(--sk-panel-shadow), 0 4px 18px rgba(0,0,0,.28);}
-  html.ui-google .panel{border-top-left-radius:15px; border-bottom-left-radius:15px;}
-  html.ui-google .layers-panel{border-radius:15px;}
-  html.ui-google .layers-panel-header{background:linear-gradient(145deg, #f8fafc, #e2e8f0); border-bottom:1px solid #a0aec0;}
-  html.ui-google :is(.ride-hud, .measure-hud, .search-results, .ride-dropdown, .hud, .map-compass, .voice-capture-panel, .point-edit-toolbar, .measure-edit-banner, .map-drop-hint, .places-help, .sync-suggestion-banner, .paper-wiz-hud, .list-filter-dropdown, .zoom-slider-control, .map-scale){
-    background:var(--sk-panel); border:2px solid #94a3b8; color:#2d3748; box-shadow:0 4px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.6);}
-  html.ui-google :is(.ride-hud, .measure-hud, .zoom-slider-control, .map-scale){border-radius:12px;}
-  html.ui-google .toast{background:var(--sk-panel); color:#2d3748; border:2px solid #94a3b8; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,.25);}
-  /* Cards: ScoreKeeper's saved-scorecard items; folders like its collapsible headers */
-  html.ui-google .card{background:rgba(255,255,255,.92); border:1px solid #a0aec0; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.12);}
-  html.ui-google .folder-accordion-header{background:rgba(255,255,255,.55); border:2px solid #64748b; border-radius:8px; box-shadow:none;}
-  html.ui-google .folder-accordion.expanded > .folder-accordion-header{border-color:#3d6fa3; border-bottom-color:transparent; border-radius:8px 8px 0 0;}
-  html.ui-google .folder-accordion.expanded > .folder-accordion-body{background:rgba(255,255,255,.3); border:2px solid #3d6fa3; border-top:none; border-radius:0 0 8px 8px;}
-  @media (hover:hover){ html.ui-google .card:hover{border-color:#64b5f6;} }
-
-  /* Buttons: radial metal, bevel, 12px corners, dark slate text */
-  html.ui-google :is(.btn, .btn-secondary, .home-action-btn, .help-go, .directions-mode-btn, .card-action-btn, .modal-forecast-btn, .owm-key-row button, .token-visibility-btn, .import-target-folder-btn, .style-toggle-btn, .ride-hud-wake-btn, .ride-hud-back-btn, .day-tl-acts button, .itin-stop-acts button, .search-pick-btn, .rte-btn){
-    background:var(--sk-metal); color:#2d3748; border:1px solid rgba(255,255,255,.5); border-radius:12px; box-shadow:var(--sk-bevel);
-    font-weight:700; letter-spacing:.3px; text-shadow:0 1px 0 rgba(255,255,255,.45);}
-  html.ui-google :is(.btn, .home-action-btn, .help-go, .directions-mode-btn){min-height:44px; font-size:15px;}
-  html.ui-google :is(.rte-btn, .owm-key-row button, .token-visibility-btn, .modal-forecast-btn){border-radius:8px;}
-  @media (hover:hover){
-    html.ui-google :is(.btn, .btn-secondary, .home-action-btn, .help-go, .directions-mode-btn, .card-action-btn, .modal-forecast-btn, .owm-key-row button, .token-visibility-btn, .import-target-folder-btn, .style-toggle-btn, .ride-hud-wake-btn, .ride-hud-back-btn, .day-tl-acts button, .itin-stop-acts button, .search-pick-btn, .rte-btn):not(:disabled):hover{
-      background:var(--sk-metal-hover); box-shadow:var(--sk-bevel-hover);}
-  }
-  html.ui-google :is(.btn, .btn-secondary, .home-action-btn, .help-go, .directions-mode-btn, .card-action-btn, .modal-forecast-btn, .owm-key-row button, .token-visibility-btn, .import-target-folder-btn, .style-toggle-btn, .ride-hud-wake-btn, .ride-hud-back-btn, .day-tl-acts button, .itin-stop-acts button, .search-pick-btn, .rte-btn):not(:disabled):active{
-    background:var(--sk-metal-pressed); box-shadow:var(--sk-bevel-pressed);}
-  /* Primary actions and selected choices: ScoreKeeper's light-blue active metal */
-  html.ui-google :is(.btn-primary, .directions-mode-btn.active, .style-toggle-btn.active, .rte-btn.active){
-    background:var(--sk-active); color:#1e3a5f; border:1px solid #3d6fa3; box-shadow:var(--sk-active-shadow); text-shadow:0 1px 0 rgba(255,255,255,.35);}
-  @media (hover:hover){ html.ui-google .btn-primary:not(:disabled):hover{background:radial-gradient(circle at 30% 30%, #bbdefb, #90caf9); box-shadow:var(--sk-active-shadow);} }
-  html.ui-google .btn-primary:not(:disabled):active{background:radial-gradient(circle at 70% 70%, #90caf9, #42a5f5);}
-  /* Destructive: the same metal, with dark red text so it still reads as delete */
-  html.ui-google :is(.btn-danger, .home-action-btn.danger){background:var(--sk-metal); color:#742a2a; border:1px solid rgba(255,255,255,.5); box-shadow:var(--sk-bevel);}
-  @media (hover:hover){ html.ui-google :is(.btn-danger, .home-action-btn.danger):not(:disabled):hover{background:var(--sk-metal-hover); color:#63171b;} }
-  html.ui-google :is(.btn, .home-action-btn, .help-go, .directions-mode-btn):disabled{opacity:.5;}
-  html.ui-google :is(.btn, .home-action-btn, .help-go, .directions-mode-btn, .select-custom-btn, .card-action-btn, .rte-btn):focus-visible{outline:3px solid #3d6fa3; outline-offset:2px;}
-  /* Segmented choices keep their small caption readable on metal */
-  html.ui-google .ui-style-row .directions-mode-btn small{color:#3a4557;}
-  html.ui-google .directions-mode-btn.active small{color:#1e3a5f;}
-
-  /* Icon buttons: small metal keys (toolbar), metal discs (close) */
-  html.ui-google :is(.list-filter-btn, .list-favorite-filter-btn, .region-add-btn, .emoji-quick-pin-btn, .emoji-quick-add-btn){
-    background:var(--sk-metal); color:#2d3748; border:1px solid rgba(255,255,255,.5); border-radius:8px; box-shadow:var(--sk-bevel);}
-  html.ui-google :is(.list-filter-btn, .list-favorite-filter-btn, .region-add-btn).active,
-  html.ui-google .emoji-quick-pin-btn.selected{background:var(--sk-active); color:#1e3a5f; border-color:#3d6fa3; box-shadow:var(--sk-active-shadow);}
-  html.ui-google :is(.panel-close, .icon-btn){background:var(--sk-metal); color:#2d3748; border:1px solid rgba(255,255,255,.5); box-shadow:var(--sk-bevel);}
-  @media (hover:hover){ html.ui-google :is(.list-filter-btn, .list-favorite-filter-btn, .region-add-btn, .panel-close, .icon-btn):not(.active):hover{background:var(--sk-metal-hover); box-shadow:var(--sk-bevel-hover);} }
-  /* Choice tiles (icons, location markers, picker rows): ScoreKeeper's dice-type buttons */
-  html.ui-google :is(.emoji-quick-btn, .location-marker-gallery-item){background:rgba(255,255,255,.55); border:1px solid #a0aec0; border-radius:10px; box-shadow:none;}
-  html.ui-google :is(.emoji-quick-btn.selected, .location-marker-gallery-item.active){border:2px solid #3d6fa3; background:rgba(61,111,163,.15); box-shadow:0 0 8px rgba(61,111,163,.3);}
-  html.ui-google :is(.folder-picker-row, .ai-prov-card, .cc-day, .replace-stop-item, .tile-set-item, .region-manage-row){background:rgba(255,255,255,.6); border-color:#a0aec0;}
-  html.ui-google .folder-picker-row.selected{border-color:#3d6fa3; background:rgba(61,111,163,.15); box-shadow:0 0 8px rgba(61,111,163,.3);}
-
-  /* Map controls: metal keys over the map */
-  html.ui-google .btn-icon{background:var(--sk-metal); border:1px solid #94a3b8; border-radius:12px; color:#2d3748; box-shadow:var(--sk-bevel), 0 3px 8px rgba(0,0,0,.25);}
-  @media (hover:hover){ html.ui-google .btn-icon:hover{background:var(--sk-metal-hover); box-shadow:var(--sk-bevel-hover);} }
-  html.ui-google .btn-icon.layers-toggle.active, html.ui-google .btn-icon.active, html.ui-google .btn-icon.tracking{background:var(--sk-active); border-color:#3d6fa3; color:#1e3a5f; box-shadow:var(--sk-active-shadow);}
-  html.ui-google .search-box{--text:#2d3748; --text-mute:#4a5568; background:var(--sk-field); border:1px solid #64748b; border-radius:12px; color:#2d3748; box-shadow:var(--sk-field-shadow), 0 3px 8px rgba(0,0,0,.2);}
-  html.ui-google .zoom-unified-btn{color:#1e3a5f;}
-
-  /* Fields: ScoreKeeper's recessed slate inputs (12px corners) */
-  html.ui-google :is(.field-input, textarea, select, .owm-key-row input, #dayTlStart, #dayTlEnd){
-    background:var(--sk-field); color:#2d3748; border:1px solid #64748b; border-radius:12px; box-shadow:var(--sk-field-shadow); font-size:16px; font-weight:400;}
-  html.ui-google input.field-input, html.ui-google .owm-key-row input, html.ui-google #dayTlStart, html.ui-google #dayTlEnd{border-radius:12px; min-height:44px;}
-  html.ui-google .search-box textarea.search-input{background:transparent !important; border:none !important; box-shadow:none !important;}
-  html.ui-google :is(.field-input, textarea, select, .owm-key-row input, #dayTlStart, #dayTlEnd):focus{border:1px solid #3d6fa3; box-shadow:var(--sk-field-shadow), 0 0 0 3px rgba(61,111,163,.3); outline:none;}
-  html.ui-google :is(.field-input, textarea, .owm-key-row input)::placeholder{color:#4a5568; opacity:1;}
-  html.ui-google input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #edf2f7 inset; -webkit-text-fill-color:#2d3748;}
-  html.ui-google input[type="range"].field-input{background:transparent; border:none; box-shadow:none;}
-
-  /* Dropdowns: ScoreKeeper's custom dropdown. The list attaches below the
-     button (square joining corners) and opens upward the same way. */
-  html.ui-google .select-custom-btn{background:rgba(255,255,255,.55); border:2px solid #64748b; border-radius:8px; min-height:44px; padding:10px 40px 10px 15px;
-    color:#2d3748; font-size:16px; font-weight:600; box-shadow:none; transition:border-color .3s ease, box-shadow .3s ease;}
-  @media (hover:hover){ html.ui-google .select-custom-btn:hover{box-shadow:0 0 10px rgba(160,174,192,.5);} }
-  html.ui-google .select-custom-btn:focus{border:2px solid #64748b; box-shadow:0 0 0 3px rgba(61,111,163,.3);}
-  html.ui-google .select-caret svg path{stroke:#2d3748;}
-  html.ui-google .select-caret{transition:transform .3s ease;}
-  html.ui-google .select-wrap.open .select-custom-btn{border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom-color:transparent; box-shadow:none; background:#f8fafc;}
-  html.ui-google .select-wrap.drop-up.open .select-custom-btn{border-radius:0 0 8px 8px; border-bottom-color:#64748b; border-top-color:transparent;}
-  html.ui-google .select-custom-list{top:100%; padding:0; background:#f8fafc; /* solid: a translucent list let the field beneath show through */ border:2px solid #64748b; border-top:none; border-radius:0 0 8px 8px; box-shadow:0 8px 18px rgba(0,0,0,.2);}
-  html.ui-google .select-wrap.drop-up .select-custom-list{top:auto; bottom:100%; border-top:2px solid #64748b; border-bottom:none; border-radius:8px 8px 0 0; box-shadow:0 -8px 18px rgba(0,0,0,.2);}
-  html.ui-google .select-custom-list li{padding:11px 15px; border-radius:0; font-size:16px; font-weight:600; color:#2d3748; border-bottom:1px solid rgba(160,174,192,.35);}
-  html.ui-google .select-custom-list li:last-child{border-bottom:none;}
-  html.ui-google .select-custom-list li:hover{background:rgba(160,174,192,.3);}
-  html.ui-google .select-custom-list li.is-current{background:var(--sk-active); color:#1e3a5f;}
-  /* Floating menus (route menu, list filter): the same list look */
-  html.ui-google :is(.ride-dropdown-option, .list-filter-option){color:#2d3748; border-bottom:1px solid rgba(160,174,192,.35);}
-  @media (hover:hover){ html.ui-google :is(.ride-dropdown-option, .list-filter-option):hover{background:rgba(160,174,192,.3);} }
-
-  /* Tabs: underline tabs (as everywhere in MapApp), in ScoreKeeper's slate and blue */
-  html.ui-google :is(.panel-tab, .layers-tab, .journal-tab-btn){color:#4a5568; font-weight:600;}
-  html.ui-google :is(.panel-tab, .layers-tab, .journal-tab-btn).active{color:#1e3a5f; border-bottom-color:#3d6fa3; font-weight:700;}
-
-  /* On/off switches: slate groove, metal knob, light-blue metal when on */
-  html.ui-google .layers-option input[type="checkbox"], html.ui-google .unit-slider-switch, html.ui-google .story-format-checkbox{
-    background:linear-gradient(180deg, #64748b, #5f6b7d); border:1px solid #4a5568; box-shadow:inset 0 2px 4px rgba(0,0,0,.3);}
-  html.ui-google .layers-option input[type="checkbox"]::before, html.ui-google .unit-slider-thumb, html.ui-google .story-format-checkbox::after{
-    background:var(--sk-metal-hover); border:1px solid #64748b; box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 1px 3px rgba(0,0,0,.4);}
-  html.ui-google .layers-option input[type="checkbox"]:checked, html.ui-google .unit-slider-switch, html.ui-google .unit-slider-switch.imperial, html.ui-google .folder-picker-row.selected .story-format-checkbox{
-    background:var(--sk-active); border-color:#3d6fa3; box-shadow:inset 0 2px 4px rgba(0,0,0,.25), 0 0 8px rgba(144,202,249,.45);}
-  html.ui-google .layers-option input[type="checkbox"]:checked::before, html.ui-google .unit-slider-switch.imperial .unit-slider-thumb, html.ui-google .folder-picker-row.selected .story-format-checkbox::after{
-    background:radial-gradient(circle at 30% 30%, #ffffff, #e3f2fd); border-color:#3d6fa3;}
-  html.ui-google .layers-option input[type="checkbox"]:focus-visible{outline:3px solid #3d6fa3; outline-offset:2px;}
-  /* Sliders: slate groove, metal knob */
-  html.ui-google input[type="range"].field-input::-webkit-slider-runnable-track, html.ui-google .zoom-slider-wrap input[type="range"]::-webkit-slider-runnable-track{background:linear-gradient(180deg, #64748b, #5f6b7d); border:1px solid #4a5568; box-shadow:inset 0 1px 3px rgba(0,0,0,.3);}
-  html.ui-google input[type="range"].field-input::-webkit-slider-thumb, html.ui-google .zoom-slider-wrap input[type="range"]::-webkit-slider-thumb{background:var(--sk-metal-hover); border:1px solid #64748b; box-shadow:inset 0 1px 1px rgba(255,255,255,.9), 0 1px 3px rgba(0,0,0,.4);}
-  html.ui-google input[type="range"].field-input::-moz-range-track, html.ui-google .zoom-slider-wrap input[type="range"]::-moz-range-track{background:linear-gradient(180deg, #64748b, #5f6b7d); border:1px solid #4a5568;}
-  html.ui-google input[type="range"].field-input::-moz-range-thumb, html.ui-google .zoom-slider-wrap input[type="range"]::-moz-range-thumb{background:var(--sk-metal-hover); border:1px solid #64748b;}
-
-  /* Text in the slate palette */
-  html.ui-google .layers-section-title{color:#1e3a5f; font-weight:700;}
-  html.ui-google .layers-hint{color:#4a5568;}
-  html.ui-google :is(.hud-coords, .map-scale-label){color:#2d3748;}
-  html.ui-google .map-scale-bar{border-color:#2d3748;}
 </style>
 </head>
 <body>
@@ -3655,9 +3481,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
           </div>
         </div>
         <div class="layers-section">
-          <p class="layers-section-title">Points of interest</p>
-          <p class="layers-hint">Turn a category on to find it near you. The panel closes and the map searches the area on screen.</p>
-          <div class="poi-toggle-grid" id="poiToggleGrid"></div>
+          <p class="layers-section-title">Nearby POIs</p>
+          <p class="layers-hint">Fetches campsites and road-tripping points of interest from OpenStreetMap for whatever area is currently on screen, refetching as you pan or zoom. Requires an internet connection.</p>
+          <label class="field-label" style="margin-top:10px;">Jump to a category near me</label>
+          <button type="button" class="import-target-folder-btn" id="poiQuickJumpBtn" style="margin-bottom:10px;">
+            <span class="icon" data-icon="crosshair" data-icon-size="15"></span><span>Choose a category…</span><span class="icon" data-icon="chevronDown" data-icon-size="14"></span>
+          </button>
+          <div class="folder-picker-list hidden" id="poiQuickJumpList" style="margin-bottom:10px;"></div>
         </div>
         </div>
         <div class="layers-panel-body hidden" id="layersViewOffline">
@@ -3685,16 +3515,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="layers-section">
           <p class="layers-section-title">Reference grid</p>
           <div class="precision-res-block">
-            <div class="precision-res-head"><span>1: Broadest Hex Area) → 13: Most Precise</span><span class="precision-res-value" id="precisionHexResValue">Off</span></div>
+            <div class="precision-res-head"><span class="swatch" style="background:#3b82f6"></span><span>Precision hexes</span><span class="precision-res-value" id="precisionHexResValue">Off</span></div>
             <input type="range" id="precisionHexResSlider" class="field-input precision-res-slider" min="0" max="13" step="1" value="0" aria-label="Precision hex resolution" />
             <div class="precision-res-ticks" aria-hidden="true"><span style="left:calc(9px + (100% - 18px) * 0 / 13)">Off</span><span style="left:calc(9px + (100% - 18px) * 1 / 13)">1</span><span style="left:calc(9px + (100% - 18px) * 2 / 13)">2</span><span style="left:calc(9px + (100% - 18px) * 3 / 13)">3</span><span style="left:calc(9px + (100% - 18px) * 4 / 13)">4</span><span style="left:calc(9px + (100% - 18px) * 5 / 13)">5</span><span style="left:calc(9px + (100% - 18px) * 6 / 13)">6</span><span style="left:calc(9px + (100% - 18px) * 7 / 13)">7</span><span style="left:calc(9px + (100% - 18px) * 8 / 13)">8</span><span style="left:calc(9px + (100% - 18px) * 9 / 13)">9</span><span style="left:calc(9px + (100% - 18px) * 10 / 13)">10</span><span style="left:calc(9px + (100% - 18px) * 11 / 13)">11</span><span style="left:calc(9px + (100% - 18px) * 12 / 13)">12</span><span style="left:calc(9px + (100% - 18px) * 13 / 13)">13</span></div>
           </div>
           <label class="layers-option"><input type="checkbox" id="precisionHexMaxZoomOnlyToggle" /><span>Only show Precision hexes at Maximum Zoom levels</span></label>
-          <p class="layers-hint">Adjust the slider to preview blue H3 grid hexes from largest (1) to smallest (13) with automatic map zooming, or toggle the option below to display them only at maximum zoom.</p>
-          <label class="layers-option"><input type="checkbox" id="res1HexToggle" /><span>Resolution 1 hexes</span></label>
-          <div class="layers-option-link-row"><label class="layers-option"><input type="checkbox" id="res1ShowIndexToggle" /><span>Show H3 index names</span></label><a href="https://h3geo.org/" target="_blank" rel="noopener">About the H3 Global Grid System</a></div>
+          <p class="layers-hint">Precision hexes (blue) show the H3 grid at the resolution on the slider — slide it to see the grid at any size, from Resolution 1 (largest hexes) to Resolution 13 (smallest). Slide it all the way left to Off to hide them. The map zooms in and out as you slide, so the hexes are always shown at a readable size. Turning "Only show Precision hexes at Maximum Zoom levels" on limits them to only your maximum zoom level, so they don't clutter zoomed-out views.</p>
+          <label class="layers-option"><input type="checkbox" id="res1HexToggle" /><span class="swatch" style="background:#a78bfa"></span><span>Resolution 1 hexes</span></label>
+          <label class="layers-option"><input type="checkbox" id="res1ShowIndexToggle" /><span>Show H3 index names</span></label>
           <label class="layers-option"><input type="checkbox" id="res1ShowWordToggle" /><span>Show 3 word names</span></label>
-          <p class="layers-hint">Resolution 1 hexes show the 842 global base cells—hover over them or Precision hexes to see their 3-word names and, if enabled, their official H3 index underneath.</p>
+          <p class="layers-hint">Resolution 1 hexes (violet) show the 842 top-level H3 cells worldwide. Mousing over one shows its curated 3-word name, with its official H3 cell index underneath on a second row when "Show H3 index names" is on (e.g. 81a8fffffffffff). "Show 3 word names" also labels Precision hexes on hover with their derived 3-word address, with the cell's H3 index underneath when "Show H3 index names" is on.</p>
         </div>
         </div>
         <div class="layers-panel-body hidden help-view" id="layersViewHelp"></div>
@@ -3876,7 +3706,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <button class="home-action-btn" id="exportSettingsBtn">Download APIs and Settings</button>
             <button class="home-action-btn" id="importSettingsBtn">Restore Settings</button>
           </div>
-          <div style="margin-top:10px; display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center; gap:10px;">
+          <div class="home-actions" style="margin-top:10px; align-items:center; gap:10px;">
             <label class="field-label" for="importFormatSelect" style="margin:0; white-space:nowrap;">Import Waypoints from:</label>
             <select id="importFormatSelect" class="field-input" style="flex:1; min-width:0; padding:9px 10px;">
               <option value="">Choose a format…</option>
@@ -3889,6 +3719,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
               <option value="fit">FIT</option>
               <option value="shp">Shapefile (SHP)</option>
             </select>
+          </div>
+          <div class="home-actions" style="margin-top:10px; align-items:center; gap:10px;">
             <label class="field-label" for="exportFormatSelect" style="margin:0; white-space:nowrap;">Export Waypoints to:</label>
             <select id="exportFormatSelect" class="field-input" style="flex:1; min-width:0; padding:9px 10px;">
               <option value="">Choose a format…</option>
@@ -5244,7 +5076,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button class="panel-close" id="panelCloseBtn" data-icon="x"></button>
       </div>
     </div>
-    <div class="journal-tab-row region-tab-row" id="waypointRegionTabRow" style="margin:12px 16px 0 12px;"></div>
+    <div class="journal-tab-row region-tab-row" id="waypointRegionTabRow" style="margin:12px 16px 0;"></div>
     <div class="panel-subtitle-row">
       <div class="list-filter-wrap" id="listIconFilterWrap">
         <button type="button" class="list-filter-btn" id="listIconFilterBtn" title="Filter by icon">
@@ -82080,8 +81912,6 @@ return maplibregl$1;
     fuel: '<line x1="3" y1="22" x2="15" y2="22"></line><line x1="4" y1="9" x2="14" y2="9"></line><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"></path><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"></path><circle cx="7" cy="5" r="1"></circle>',
     landmark: '<line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 21 7 3 7"></polygon>',
     binoculars: '<path d="M5 7 3 5"></path><path d="M19 7 21 5"></path><path d="M7 21a2 2 0 0 1-2-2v-3.5a2 2 0 0 1 .48-1.3L8 11V7a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14"></path><path d="M17 21a2 2 0 0 0 2-2v-3.5a2 2 0 0 0-.48-1.3L16 11V7a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v14"></path><path d="M14 15h2"></path><path d="M8 15h2"></path>',
-    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
-    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>',
   };
 
   function icon(name, size) {
@@ -82295,331 +82125,321 @@ return maplibregl$1;
 
   const ANCHOR_RES = 1;   // ~842 cells, ~418km across — used only for the word-address naming system
   const FINE_RES = 13;    // ~3.6m cells
-  const FINE_WORD_SPACE = 125000; // per word (first 125,000 compounds; every biome list has 354+ words, so at least 125,316 compounds)
+  const FINE_WORD_SPACE = 125000; // per word (first 125,000 of the 144,400 compounds)
 
-  // Fine words are CamelCase compounds of two lexicon words.
-  // Each biome has its own lexicon of 3-5 letter animal, plant,
-  // fungus, landform, weather, colour and gem words (plus a shared
-  // nature core in polar, desert and ocean, whose own short-word
-  // pools are too small to reach 354 words alone). Counts: polar
-  // 403, boreal 396, temperate 435, tropical 369, desert 374,
-  // ocean 388. Every list has 354+ words, so every fine-word index
-  // 0..124999 maps to a compound (N^2 >= FINE_WORD_SPACE). The
-  // lists are verified prefix-unambiguous: every compound splits
-  // exactly one way into two lexicon words. Decode is
-  // case-insensitive (decodeWordCode lowercases the address), so
-  // the split is found by lexicon matching, not by case.
-  // (V730: per-biome lexicons replace the shared 380-word
-  // three-letter list from V686. Old codes do not decode under
-  // this lexicon and are regenerated on load; no fallback is
-  // kept, per the user's call -- old addresses are not in use
-  // yet.)
+  // Fine words are CamelCase compounds of two three-letter words.
+  // The lexicon is 380 three-letter words (144,400 compounds; the
+  // first 125,000 are used, matching FINE_WORD_SPACE). All words are
+  // the same length, so the lexicon is prefix-free and a compound
+  // splits unambiguously. Decode is case-insensitive (decodeWordCode
+  // lowercases the address), so the split is found by lexicon
+  // matching, not by case. One shared list serves all six biomes --
+  // the pool of good three-letter words is too small for six
+  // distinct lists, and the anchor word carries the geography.
+  // (V686: replaced the 3-6 letter biome lexicons. Old codes do not
+  // decode under this lexicon and are regenerated on load; no
+  // fallback is kept, per the user's call -- old addresses are
+  // not in use yet.)
   const FINE_WORDS_BY_BIOME = {
     "polar": [
-    "Air", "Ape", "Ash", "Auk", "Bar", "Bay", "Boa", "Bog",
-    "Box", "Bud", "Cep", "Cob", "Cod", "Col", "Dam", "Daw",
-    "Dew", "Dor", "Dzo", "Eft", "Elk", "Elm", "Fen", "Fig",
-    "Fin", "Fir", "Fog", "Fox", "Fur", "Gap", "Gem", "Gnu",
-    "Gum", "Hay", "Hen", "Hog", "Hop", "Ice", "Ivy", "Jay",
-    "Jet", "Kea", "Koi", "Moa", "Nag", "Nut", "Oak", "Oat",
-    "Oca", "Olm", "Ore", "Owl", "Pig", "Pip", "Pod", "Pug",
-    "Red", "Rot", "Rue", "Rye", "Sap", "Sea", "Sei", "Sky",
-    "Sod", "Sow", "Soy", "Sun", "Tan", "Tin", "Tor", "Udo",
-    "Wan", "Wet", "Yak", "Yam", "Yew", "Agar", "Alga", "Alum",
-    "Aqua", "Bank", "Beak", "Bean", "Bear", "Beet", "Berg", "Bird",
-    "Bise", "Blue", "Bole", "Bora", "Buff", "Bulb", "Buoy", "Burr",
-    "Calm", "Cane", "Cape", "Carp", "Char", "Clay", "Coal", "Cold",
-    "Cone", "Cool", "Coot", "Cork", "Corn", "Cove", "Crag", "Dace",
-    "Dale", "Dawn", "Deer", "Dell", "Dike", "Dill", "Dock", "Down",
-    "Drab", "Duck", "Dune", "Dusk", "Dust", "Ecru", "Eddy", "Erne",
-    "Fall", "Fawn", "Fell", "Fern", "Firn", "Fish", "Flat", "Flax",
-    "Floe", "Foal", "Foam", "Ford", "Fowl", "Gale", "Glen", "Glow",
-    "Gnat", "Gold", "Gray", "Grey", "Gull", "Gust", "Gyre", "Hail",
-    "Halo", "Hare", "Hart", "Haze", "Hemp", "Herb", "Hill", "Hind",
-    "Hoar", "Iris", "Iron", "Isle", "Jade", "Jute", "Kale", "Kame",
-    "Kelp", "Knot", "Lake", "Land", "Lead", "Leaf", "Leek", "Lily",
-    "Lime", "Loam", "Loon", "Lynx", "Mace", "Mare", "Marl", "Mast",
-    "Mead", "Mica", "Mink", "Mint", "Mire", "Mist", "Mold", "Mole",
-    "Moon", "Moor", "Moss", "Musk", "Neem", "Neve", "Newt", "Nipa",
-    "Noon", "Nori", "Nova", "Okra", "Onyx", "Opal", "Orca", "Pale",
-    "Pass", "Peak", "Peat", "Pier", "Pika", "Pike", "Pink", "Plum",
-    "Pond", "Pony", "Pool", "Port", "Quag", "Quay", "Rail", "Rain",
-    "Reed", "Rhea", "Rice", "Rill", "Rime", "Rock", "Rook", "Root",
-    "Rose", "Ruby", "Rudd", "Ruff", "Rush", "Rust", "Sago", "Salt",
-    "Sand", "Seal", "Seed", "Shag", "Silt", "Skua", "Slip", "Sloe",
-    "Slug", "Smew", "Smog", "Smut", "Snow", "Spit", "Star", "Surf",
-    "Swan", "Talc", "Tarn", "Tern", "Thaw", "Tide", "Tuff", "Tuft",
-    "Vole", "Wave", "Wind", "Wine", "Wolf", "Zinc", "Agate", "Alder",
-    "Amber", "Ashen", "Aspen", "Azure", "Beach", "Beige", "Beryl", "Bight",
-    "Birch", "Black", "Blaze", "Blood", "Brant", "Brash", "Brass", "Brill",
-    "Brine", "Brink", "Brown", "Bruin", "Chalk", "Cisco", "Cliff", "Cloud",
-    "Coast", "Comet", "Cream", "Draba", "Drift", "Dulse", "Eagle", "Eider",
-    "Ember", "Esker", "Fjord", "Flame", "Flare", "Flint", "Flood", "Foehn",
-    "Frost", "Froth", "Glare", "Goose", "Grass", "Grebe", "Green", "Haven",
-    "Inlet", "Islet", "Ivory", "Jetty", "Khaki", "Kombu", "Krill", "Lapis",
-    "Larch", "Light", "Mauve", "Midge", "Minke", "Moose", "Mount", "Murre",
-    "Nadir", "Nilas", "Ochre", "Otter", "Pearl", "Pingo", "Pipit", "Point",
-    "Raven", "Ridge", "Sable", "Scaup", "Scree", "Sedge", "Sepia", "Serac",
-    "Shade", "Shale", "Shark", "Shine", "Shore", "Slate", "Sleet", "Slope",
-    "Slush", "Smelt", "Snowy", "Sound", "Sprat", "Spray", "Spume", "Steam",
-    "Steel", "Stilt", "Stoat", "Stone", "Storm", "Surge", "Swell", "Swirl",
-    "Taiga", "Talus", "Topaz", "Twite", "Umber", "Vapor", "Water", "Whale",
-    "Wharf", "White", "Wrack"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ],
     "boreal": [
-    "Air", "Ant", "Ash", "Auk", "Bat", "Bee", "Bog", "Bud",
-    "Bug", "Cat", "Cep", "Cob", "Col", "Cub", "Dam", "Daw",
-    "Dew", "Dip", "Dog", "Dzo", "Eft", "Elk", "Elm", "Ewe",
-    "Fen", "Fin", "Fir", "Fly", "Fog", "Fox", "Fur", "Gap",
-    "Gem", "Hop", "Ice", "Ide", "Ivy", "Jay", "Jet", "Kit",
-    "Mud", "Nit", "Nut", "Oat", "Ore", "Owl", "Pip", "Pit",
-    "Pod", "Pup", "Ram", "Rat", "Red", "Rot", "Rye", "Sap",
-    "Sky", "Sun", "Tan", "Tar", "Tin", "Tit", "Tor", "Wan",
-    "Wet", "Yak", "Yew", "Alum", "Apis", "Aqua", "Arch", "Bane",
-    "Bank", "Bark", "Bast", "Beak", "Bear", "Bird", "Birk", "Blue",
-    "Boar", "Bole", "Bran", "Buck", "Buff", "Bulb", "Burr", "Cave",
-    "Char", "Chub", "Clay", "Coal", "Cold", "Cone", "Cool", "Coot",
-    "Crag", "Crow", "Dace", "Dale", "Dawn", "Deer", "Dell", "Dike",
-    "Dock", "Down", "Drab", "Duck", "Dusk", "Dust", "Ecru", "Erne",
-    "Fall", "Fawn", "Fell", "Fern", "Fish", "Flax", "Flea", "Ford",
-    "Frog", "Glen", "Glow", "Gnat", "Goat", "Gold", "Gray", "Grey",
-    "Grub", "Gull", "Hail", "Halo", "Hare", "Hart", "Hawk", "Herb",
-    "Hill", "Hind", "Hoar", "Ibex", "Iris", "Iron", "Jade", "Kame",
-    "Knot", "Lake", "Lamb", "Lark", "Lead", "Leaf", "Lily", "Loam",
-    "Loon", "Lynx", "Marl", "Mast", "Mead", "Mica", "Mink", "Mire",
-    "Mist", "Mite", "Mold", "Mole", "Moon", "Moor", "Moss", "Moth",
-    "Muck", "Musk", "Newt", "Noon", "Nova", "Onyx", "Opal", "Pale",
-    "Pass", "Peak", "Peat", "Pika", "Pike", "Pine", "Pond", "Pool",
-    "Puma", "Quag", "Rail", "Rain", "Rill", "Rime", "Rock", "Rook",
-    "Root", "Ruby", "Rudd", "Ruff", "Rush", "Rust", "Salt", "Sand",
-    "Seed", "Silt", "Skua", "Slug", "Smew", "Smog", "Smut", "Snow",
-    "Sora", "Stag", "Star", "Swan", "Tahr", "Talc", "Tarn", "Teal",
-    "Tern", "Thaw", "Tick", "Toad", "Tree", "Tuff", "Tuft", "Twig",
-    "Vale", "Vole", "Wasp", "Weed", "Weir", "Wind", "Wine", "Wold",
-    "Wolf", "Wood", "Worm", "Wren", "Zinc", "Acorn", "Adder", "Agate",
-    "Alder", "Amber", "Aphid", "Arbor", "Ashen", "Aspen", "Aster", "Azure",
-    "Beech", "Beige", "Bench", "Berry", "Beryl", "Birch", "Bison", "Black",
-    "Blade", "Blood", "Bluff", "Bough", "Bract", "Brake", "Brant", "Brass",
-    "Bream", "Briar", "Brink", "Brook", "Broom", "Brown", "Bruin", "Brush",
-    "Canal", "Cedar", "Chalk", "Chine", "Cisco", "Cloud", "Combe", "Comet",
-    "Copse", "Crake", "Crane", "Cream", "Creek", "Draba", "Drift", "Eagle",
-    "Eider", "Elder", "Esker", "Field", "Finch", "Fjord", "Flint", "Flood",
-    "Foehn", "Frost", "Fungi", "Goose", "Gorge", "Grade", "Grass", "Grebe",
-    "Green", "Grove", "Gulch", "Guppy", "Hazel", "Heath", "Heron", "Ivory",
-    "Junco", "Karst", "Khaki", "Knoll", "Lapis", "Larch", "Levee", "Light",
-    "Loach", "Louse", "Lupin", "Maple", "Marsh", "Mauve", "Midge", "Molly",
-    "Moose", "Morel", "Mount", "Mouse", "Murre", "Nadir", "Ochre", "Otter",
-    "Ouzel", "Pearl", "Perch", "Pipit", "Plain", "Platy", "Polje", "Racer",
-    "Rapid", "Raven", "Ridge", "River", "Roach", "Robin", "Rowan", "Sable",
-    "Scale", "Scarp", "Scaup", "Scree", "Sedge", "Sepia", "Shade", "Shale",
-    "Sheep", "Shine", "Shrew", "Slate", "Sleet", "Slope", "Slush", "Smelt",
-    "Smoke", "Snail", "Snipe", "Snowy", "Steel", "Stilt", "Stoat", "Stone",
-    "Storm", "Straw", "Swamp", "Swift", "Taiga", "Talus", "Tench", "Thorn",
-    "Topaz", "Trout", "Twite", "Umber", "Uvala", "Vapor", "Veery", "Vetch",
-    "Vireo", "Water", "White", "Yeast"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ],
     "temperate": [
-    "Ant", "Ape", "Ash", "Ass", "Bat", "Bay", "Bee", "Bog",
-    "Box", "Bud", "Bug", "Cat", "Cep", "Cob", "Cow", "Cub",
-    "Dam", "Daw", "Dip", "Dog", "Dor", "Dzo", "Eel", "Eft",
-    "Elk", "Elm", "Emu", "Ewe", "Fen", "Fig", "Fin", "Fir",
-    "Fly", "Fox", "Fur", "Gap", "Gar", "Gum", "Haw", "Hay",
-    "Hen", "Hog", "Hop", "Ide", "Ivy", "Jay", "Kea", "Kid",
-    "Kit", "Koi", "Moa", "Mud", "Nag", "Nit", "Nut", "Oak",
-    "Oat", "Oca", "Olm", "Owl", "Pea", "Pig", "Pip", "Pit",
-    "Pod", "Pug", "Pup", "Ram", "Rat", "Rot", "Rue", "Rye",
-    "Sap", "Sod", "Sow", "Soy", "Tar", "Tin", "Tit", "Tor",
-    "Udo", "Yak", "Yam", "Yew", "Alga", "Alum", "Apis", "Arch",
-    "Arum", "Balm", "Bane", "Bank", "Barb", "Bark", "Bass", "Bast",
-    "Beak", "Bean", "Bear", "Beet", "Bird", "Birk", "Boar", "Bole",
-    "Boll", "Bran", "Buck", "Bulb", "Bull", "Burr", "Calf", "Cane",
-    "Cape", "Carp", "Cave", "Cavy", "Chub", "Clay", "Coal", "Colt",
-    "Cone", "Coot", "Cork", "Corn", "Cove", "Crab", "Crag", "Crow",
-    "Dace", "Dale", "Deer", "Dell", "Dike", "Dill", "Dock", "Dove",
-    "Down", "Duck", "Dune", "Dust", "Erne", "Fall", "Fawn", "Fell",
-    "Fern", "Fish", "Flax", "Flea", "Foal", "Ford", "Fowl", "Frog",
-    "Glen", "Gnat", "Goat", "Goby", "Grub", "Gull", "Hare", "Hart",
-    "Hawk", "Hemp", "Herb", "Hill", "Hind", "Ibex", "Ibis", "Iris",
-    "Iron", "Joey", "Kale", "Kelp", "Kite", "Kiwi", "Lake", "Lamb",
-    "Lark", "Lava", "Lead", "Leaf", "Leek", "Lily", "Lime", "Ling",
-    "Loam", "Loon", "Lynx", "Mare", "Marl", "Mast", "Mead", "Mesa",
-    "Mica", "Mink", "Mint", "Mire", "Mite", "Mold", "Mole", "Moor",
-    "Moss", "Moth", "Muck", "Mule", "Myna", "Newt", "Okra", "Pass",
-    "Peak", "Pear", "Peat", "Pika", "Pike", "Pine", "Pink", "Plum",
-    "Pond", "Pony", "Pool", "Puma", "Quag", "Rail", "Reed", "Rhea",
-    "Rice", "Rill", "Rock", "Rook", "Root", "Rose", "Rudd", "Ruff",
-    "Rush", "Rust", "Sage", "Sand", "Seed", "Shad", "Shag", "Silt",
-    "Sloe", "Slug", "Smut", "Sora", "Spud", "Stag", "Swan", "Tahr",
-    "Talc", "Teal", "Tern", "Tick", "Toad", "Tree", "Tuff", "Twig",
-    "Vale", "Vent", "Vine", "Vole", "Wasp", "Weed", "Weir", "Woad",
-    "Wold", "Wolf", "Wood", "Worm", "Wren", "Zinc", "Acorn", "Adder",
-    "Alder", "Anise", "Aphid", "Apple", "Arbor", "Aspen", "Aster", "Basil",
-    "Bayou", "Beach", "Beech", "Bench", "Berry", "Birch", "Bison", "Blade",
-    "Bluff", "Bough", "Bract", "Brake", "Bream", "Briar", "Brink", "Brook",
-    "Broom", "Bruin", "Brush", "Butte", "Canal", "Cedar", "Chalk", "Chili",
-    "Chine", "Chive", "Cliff", "Coast", "Combe", "Copse", "Crake", "Crane",
-    "Creek", "Daisy", "Dingo", "Draba", "Drift", "Eagle", "Egret", "Elder",
-    "Field", "Finch", "Flint", "Fungi", "Goose", "Gorge", "Gourd", "Grade",
-    "Grape", "Grass", "Grebe", "Grove", "Gulch", "Guppy", "Hazel", "Heath",
-    "Heron", "Holly", "Horse", "Junco", "Karst", "Knoll", "Koala", "Kudzu",
-    "Larch", "Leech", "Lemon", "Levee", "Lilac", "Llama", "Loach", "Lotus",
-    "Louse", "Lupin", "Maize", "Maple", "Marsh", "Melon", "Midge", "Miner",
-    "Molly", "Moose", "Morel", "Mount", "Mouse", "Mouth", "Olive", "Onion",
-    "Otter", "Ouzel", "Panda", "Pansy", "Peach", "Pecan", "Peony", "Perch",
-    "Pewee", "Phlox", "Pipit", "Plain", "Platy", "Point", "Polje", "Poppy",
-    "Quail", "Racer", "Rapid", "Raven", "Ridge", "River", "Roach", "Robin",
-    "Rowan", "Scale", "Scarp", "Scree", "Sedge", "Serin", "Shale", "Shark",
-    "Sheep", "Shore", "Shrew", "Siren", "Skink", "Skunk", "Slate", "Slope",
-    "Snail", "Snake", "Snipe", "Spine", "Stoat", "Stone", "Stork", "Straw",
-    "Sumac", "Swamp", "Swift", "Talus", "Tench", "Thorn", "Thyme", "Tiger",
-    "Trout", "Tulip", "Uvala", "Veery", "Vetch", "Viper", "Vireo", "Water",
-    "Wheat", "Yeast", "Yucca"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ],
     "tropical": [
-    "Ant", "Ape", "Asp", "Bat", "Bay", "Bee", "Boa", "Bog",
-    "Bud", "Bug", "Cat", "Cay", "Cob", "Cow", "Cub", "Dam",
-    "Dip", "Dog", "Dor", "Eel", "Fen", "Fig", "Fin", "Fly",
-    "Fur", "Gap", "Gar", "Gnu", "Gum", "Hen", "Hog", "Jay",
-    "Key", "Kid", "Kit", "Koi", "Mud", "Nit", "Nut", "Oak",
-    "Oca", "Owl", "Pea", "Pig", "Pip", "Pit", "Pod", "Pup",
-    "Rat", "Rot", "Sal", "Sap", "Sow", "Soy", "Tar", "Tin",
-    "Tor", "Yam", "Alga", "Aloe", "Alum", "Anil", "Anis", "Anoa",
-    "Apis", "Arch", "Arum", "Balm", "Bane", "Bank", "Barb", "Bark",
-    "Bast", "Beak", "Bean", "Bird", "Boar", "Bole", "Boll", "Bran",
-    "Bulb", "Bull", "Burr", "Calf", "Cane", "Cape", "Carp", "Cave",
-    "Cavy", "Cero", "Clay", "Coal", "Coca", "Coco", "Coir", "Cone",
-    "Corn", "Cove", "Crab", "Crag", "Crow", "Deer", "Dike", "Dock",
-    "Dodo", "Dove", "Duck", "Dune", "Dust", "Fall", "Fawn", "Fern",
-    "Fish", "Flea", "Ford", "Fowl", "Frog", "Gaur", "Gnat", "Goat",
-    "Goby", "Grub", "Gulf", "Hawk", "Herb", "Hill", "Ibis", "Iron",
-    "Jute", "Khat", "Kite", "Kudu", "Lake", "Lava", "Lead", "Leaf",
-    "Lily", "Lime", "Lion", "Loam", "Lory", "Mace", "Mahi", "Marl",
-    "Mesa", "Mica", "Mire", "Mite", "Mold", "Moss", "Moth", "Muck",
-    "Myna", "Neem", "Nene", "Nipa", "Okra", "Oryx", "Palm", "Pass",
-    "Peak", "Pine", "Pond", "Pool", "Puma", "Quag", "Rail", "Reed",
-    "Reef", "Rhea", "Rice", "Rill", "Rock", "Root", "Rust", "Sago",
-    "Salt", "Sand", "Seed", "Silt", "Siva", "Slug", "Smut", "Suni",
-    "Talc", "Tang", "Taro", "Teak", "Teal", "Tern", "Tick", "Toad",
-    "Topi", "Tree", "Tuff", "Tuna", "Twig", "Unau", "Veld", "Vent",
-    "Vine", "Wasp", "Weed", "Weir", "Wood", "Worm", "Zebu", "Zinc",
-    "Adder", "Agama", "Anise", "Aphid", "Arbor", "Areca", "Atoll", "Balsa",
-    "Basil", "Batis", "Bayou", "Beach", "Bench", "Betel", "Betta", "Blade",
-    "Bluff", "Bongo", "Booby", "Bough", "Bract", "Brake", "Bream", "Briar",
-    "Brink", "Brook", "Brush", "Butte", "Canal", "Cedar", "Chalk", "Chili",
-    "Cliff", "Clove", "Coast", "Cobra", "Cocoa", "Copse", "Coral", "Crake",
-    "Crane", "Creek", "Cutia", "Danio", "Delta", "Dhole", "Draba", "Drift",
-    "Eagle", "Ebony", "Egret", "Eland", "Field", "Finch", "Flint", "Fungi",
-    "Gecko", "Gorge", "Gourd", "Grade", "Grass", "Grove", "Guava", "Guira",
-    "Gulch", "Guppy", "Heron", "Hippo", "Hyena", "Kapok", "Karst", "Knoll",
-    "Krait", "Kudzu", "Kukri", "Leech", "Lemon", "Lemur", "Levee", "Liana",
-    "Loach", "Lotus", "Louse", "Lupin", "Macaw", "Maize", "Mamba", "Mango",
-    "Manta", "Marsh", "Melon", "Midge", "Miner", "Minla", "Molly", "Moray",
-    "Morel", "Mount", "Mouse", "Mouth", "Nyala", "Okapi", "Oribi", "Oscar",
-    "Pewee", "Pipit", "Plain", "Platy", "Pleco", "Point", "Polje", "Potoo",
-    "Prawn", "Quail", "Racer", "Rapid", "Rhino", "Ridge", "River", "Roach",
-    "Scale", "Scarp", "Scree", "Sedge", "Serin", "Shale", "Shark", "Shore",
-    "Shrew", "Siren", "Sisal", "Skink", "Slate", "Slope", "Sloth", "Snail",
-    "Snake", "Snipe", "Snook", "Spine", "Stone", "Stork", "Straw", "Swamp",
-    "Swift", "Talus", "Tapir", "Tetra", "Thorn", "Tiger", "Uvala", "Vanga",
-    "Veery", "Vetch", "Viper", "Vireo", "Wahoo", "Water", "Yeast", "Ylang",
-    "Zebra"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ],
     "desert": [
-    "Air", "Ant", "Ape", "Ash", "Asp", "Ass", "Bat", "Bee",
-    "Boa", "Box", "Bud", "Bug", "Cat", "Cep", "Cob", "Cow",
-    "Cub", "Dam", "Daw", "Dew", "Dip", "Dog", "Dor", "Dry",
-    "Dzo", "Eft", "Elk", "Elm", "Emu", "Erg", "Ewe", "Fig",
-    "Fir", "Fly", "Fox", "Fur", "Gap", "Gem", "Gnu", "Gum",
-    "Hay", "Hen", "Hog", "Hop", "Hot", "Ivy", "Jay", "Jet",
-    "Kea", "Kid", "Kit", "Koi", "Moa", "Nag", "Nit", "Nut",
-    "Oak", "Oat", "Oca", "Olm", "Ore", "Owl", "Pig", "Pip",
-    "Pit", "Pod", "Pug", "Pup", "Ram", "Rat", "Red", "Reg",
-    "Rot", "Rue", "Rye", "Sap", "Sky", "Sod", "Sow", "Soy",
-    "Sun", "Tan", "Tar", "Tin", "Tor", "Udo", "Wan", "Wet",
-    "Yak", "Yam", "Yew", "Aloe", "Alum", "Apis", "Aqua", "Arch",
-    "Bank", "Beak", "Bean", "Beet", "Bird", "Blue", "Bole", "Buff",
-    "Bulb", "Bull", "Burr", "Calf", "Cane", "Carp", "Cave", "Clay",
-    "Coal", "Cone", "Coot", "Cork", "Corn", "Crow", "Dace", "Dale",
-    "Dawn", "Deer", "Dell", "Dike", "Dill", "Dove", "Down", "Drab",
-    "Duck", "Dune", "Dusk", "Dust", "Ecru", "Fall", "Fawn", "Fern",
-    "Flax", "Flea", "Foal", "Ford", "Fowl", "Gila", "Glen", "Glow",
-    "Gnat", "Goat", "Gold", "Gray", "Grey", "Grub", "Gull", "Gust",
-    "Hail", "Halo", "Hare", "Hart", "Hawk", "Haze", "Heat", "Hemp",
-    "Herb", "Hill", "Hind", "Ibex", "Ibis", "Iris", "Iron", "Jade",
-    "Jird", "Joey", "Jute", "Kale", "Khat", "Kudu", "Lamb", "Land",
-    "Lark", "Lava", "Lead", "Leaf", "Leek", "Lily", "Lime", "Lion",
-    "Loam", "Mace", "Mare", "Marl", "Mast", "Mead", "Mesa", "Mica",
-    "Mint", "Mire", "Mite", "Mold", "Mole", "Moon", "Moth", "Mule",
-    "Neem", "Newt", "Nipa", "Noon", "Nova", "Okra", "Onyx", "Opal",
-    "Oryx", "Pale", "Pass", "Peak", "Pike", "Pine", "Pink", "Plum",
-    "Pond", "Pony", "Pool", "Puma", "Quag", "Rail", "Rain", "Reed",
-    "Rhea", "Rice", "Rill", "Rock", "Rook", "Root", "Rose", "Ruby",
-    "Rudd", "Ruff", "Rush", "Rust", "Sage", "Sago", "Salt", "Sand",
-    "Seed", "Silt", "Sloe", "Slug", "Smog", "Smut", "Star", "Talc",
-    "Tern", "Tick", "Tuff", "Veld", "Vent", "Wadi", "Warm", "Wasp",
-    "Weed", "Wind", "Wine", "Wolf", "Worm", "Zebu", "Zinc", "Addax",
-    "Agama", "Agate", "Agave", "Amber", "Ashen", "Azure", "Beige", "Bench",
-    "Beryl", "Black", "Blaze", "Blood", "Bluff", "Borax", "Brass", "Brink",
-    "Brown", "Brush", "Butte", "Camel", "Chalk", "Chott", "Cloud", "Cobra",
-    "Comet", "Crane", "Cream", "Dingo", "Drift", "Eagle", "Egret", "Eland",
-    "Ember", "Field", "Finch", "Flame", "Flare", "Flint", "Gecko", "Glare",
-    "Goose", "Gorge", "Grade", "Grass", "Grebe", "Green", "Gulch", "Heath",
-    "Heron", "Horse", "Hyena", "Ivory", "Khaki", "Knoll", "Lapis", "Light",
-    "Llama", "Louse", "Mamba", "Mauve", "Mount", "Mouse", "Mulga", "Myrrh",
-    "Nadir", "Oasis", "Ochre", "Pearl", "Pipit", "Plain", "Playa", "Poppy",
-    "Quail", "Racer", "Raven", "Rhino", "Ridge", "Sable", "Scarp", "Scree",
-    "Sepia", "Serir", "Shade", "Shale", "Sheep", "Shine", "Skink", "Skunk",
-    "Slate", "Slope", "Smoke", "Snake", "Sotol", "Spine", "Steel", "Stone",
-    "Stork", "Storm", "Talus", "Thorn", "Topaz", "Umber", "Vapor", "Viper",
-    "Water", "White", "Yucca", "Zebra"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ],
     "ocean": [
-    "Air", "Ape", "Ash", "Auk", "Bar", "Bay", "Boa", "Box",
-    "Bud", "Cay", "Cep", "Cob", "Cod", "Dab", "Dam", "Daw",
-    "Dew", "Dor", "Dzo", "Eel", "Eft", "Elk", "Elm", "Fig",
-    "Fin", "Fir", "Fog", "Gar", "Gem", "Gnu", "Gum", "Hay",
-    "Hen", "Hog", "Hop", "Ice", "Ink", "Ivy", "Jay", "Jet",
-    "Kea", "Key", "Koi", "Moa", "Mud", "Nag", "Nut", "Oak",
-    "Oat", "Oca", "Olm", "Ore", "Pig", "Pip", "Pod", "Pug",
-    "Red", "Rot", "Rue", "Rye", "Sap", "Sea", "Sei", "Sky",
-    "Sod", "Sow", "Soy", "Sun", "Tan", "Udo", "Wan", "Wet",
-    "Yak", "Yam", "Yew", "Agar", "Alga", "Aqua", "Arch", "Bank",
-    "Bass", "Bean", "Beet", "Berg", "Blue", "Bole", "Bore", "Buff",
-    "Bulb", "Buoy", "Burr", "Calm", "Cane", "Cape", "Carp", "Cero",
-    "Char", "Clam", "Cone", "Cool", "Coot", "Cork", "Corn", "Cove",
-    "Crab", "Cusk", "Dace", "Dale", "Dawn", "Deer", "Dell", "Dike",
-    "Dill", "Dock", "Dory", "Down", "Drab", "Drum", "Duck", "Dune",
-    "Dusk", "Ecru", "Eddy", "Erne", "Fall", "Fawn", "Fern", "Fish",
-    "Flat", "Flax", "Floe", "Foal", "Foam", "Ford", "Fowl", "Gale",
-    "Glen", "Glow", "Gnat", "Goby", "Gold", "Gray", "Grey", "Gulf",
-    "Gull", "Gust", "Gyre", "Hail", "Hake", "Halo", "Hart", "Haze",
-    "Hemp", "Herb", "Hind", "Ibis", "Iris", "Isle", "Jade", "Jugo",
-    "Jute", "Kale", "Kelp", "Knot", "Land", "Leaf", "Leek", "Lily",
-    "Lime", "Ling", "Loon", "Mace", "Mahi", "Mako", "Mare", "Mast",
-    "Mead", "Mint", "Mire", "Mist", "Mold", "Mole", "Moon", "Muck",
-    "Neem", "Newt", "Nipa", "Noon", "Nori", "Nova", "Okra", "Onyx",
-    "Ooze", "Opah", "Opal", "Orca", "Pale", "Pier", "Pike", "Pink",
-    "Plum", "Pond", "Pony", "Pool", "Port", "Quag", "Quay", "Rail",
-    "Rain", "Reed", "Reef", "Rhea", "Rice", "Rill", "Rise", "Rock",
-    "Rook", "Root", "Rose", "Ruby", "Rudd", "Ruff", "Rush", "Rust",
-    "Sago", "Salt", "Sand", "Seal", "Seed", "Shad", "Shag", "Silt",
-    "Skua", "Slip", "Sloe", "Slug", "Smog", "Smut", "Sole", "Spit",
-    "Spot", "Star", "Surf", "Tang", "Tern", "Tide", "Tuna", "Wake",
-    "Warm", "Wave", "Weed", "Wind", "Wine", "Abyss", "Agate", "Amber",
-    "Angel", "Ashen", "Atoll", "Azure", "Beach", "Beige", "Beryl", "Bight",
-    "Black", "Blood", "Booby", "Brash", "Brass", "Brill", "Brine", "Brown",
-    "Cliff", "Cloud", "Coast", "Cobia", "Comet", "Conch", "Coral", "Cream",
-    "Delta", "Devil", "Dulse", "Dwarf", "Eagle", "Egret", "Eider", "Fjord",
-    "Flood", "Froth", "Grebe", "Green", "Grunt", "Guyot", "Haven", "Heron",
-    "Inlet", "Islet", "Ivory", "Jetty", "Khaki", "Kombu", "Krill", "Lapis",
-    "Leafy", "Light", "Lined", "Manta", "Mauve", "Minke", "Moray", "Mouth",
-    "Murre", "Nadir", "Nilas", "Nurse", "Ocean", "Ochre", "Ostro", "Otter",
-    "Pearl", "Perch", "Point", "Porgy", "Prawn", "Pygmy", "Sable", "Saury",
-    "Sepia", "Shade", "Shark", "Shelf", "Shell", "Shine", "Shoal", "Shore",
-    "Silky", "Skate", "Slush", "Smelt", "Snook", "Sound", "Spiny", "Sprat",
-    "Spray", "Spume", "Squid", "Steam", "Steel", "Stilt", "Storm", "Surge",
-    "Swell", "Swirl", "Topaz", "Trade", "Trout", "Umber", "Vapor", "Wahoo",
-    "Water", "Weedy", "Whale", "Wharf", "Whelk", "White", "Wrack"
+    "Ace", "Act", "Add", "Ado", "Aft", "Age", "Ago", "Aid",
+    "Aim", "Air", "Ale", "All", "And", "Ant", "Any", "Ape",
+    "Apt", "Arc", "Are", "Arm", "Art", "Ash", "Ask", "Asp",
+    "Ate", "Auk", "Ave", "Awn", "Axe", "Aye", "Bag", "Ban",
+    "Bar", "Bat", "Bay", "Bed", "Bee", "Bet", "Bid", "Big",
+    "Bin", "Bio", "Bit", "Biz", "Boa", "Bob", "Bog", "Bon",
+    "Bow", "Box", "Boy", "Bra", "Bud", "Bug", "Bur", "Bus",
+    "But", "Buy", "Bye", "Cab", "Cad", "Cal", "Cam", "Can",
+    "Cap", "Car", "Cas", "Cat", "Cay", "Chi", "Cob", "Cod",
+    "Cop", "Cot", "Cow", "Coy", "Cry", "Cub", "Cue", "Cup",
+    "Cut", "Dab", "Dad", "Dam", "Day", "Den", "Dew", "Did",
+    "Dig", "Din", "Dip", "Doc", "Doe", "Dog", "Dry", "Dub",
+    "Dug", "Duo", "Dye", "Ear", "Eat", "Ebb", "Eel", "Egg",
+    "Elf", "Elk", "Elm", "Emu", "End", "Era", "Erg", "Ewe",
+    "Eye", "Fan", "Far", "Fat", "Fee", "Fen", "Few", "Fig",
+    "Fin", "Fir", "Fit", "Fix", "Fly", "Fog", "For", "Fox",
+    "Fun", "Fur", "Gap", "Gar", "Gas", "Gay", "Gel", "Gem",
+    "Get", "Got", "Guy", "Gym", "Had", "Ham", "Has", "Hat",
+    "Hay", "Hen", "Her", "Hey", "Him", "Hip", "His", "Hit",
+    "Hog", "Hon", "Hop", "Hot", "How", "Hub", "Hue", "Hug",
+    "Hum", "Hut", "Ice", "Ink", "Inn", "Ion", "Its", "Ivy",
+    "Jam", "Jar", "Jaw", "Jay", "Jet", "Job", "Joy", "Keg",
+    "Ken", "Key", "Kid", "Kin", "Kit", "Koi", "Lab", "Lad",
+    "Lag", "Lap", "Law", "Lay", "Lea", "Led", "Lee", "Leg",
+    "Let", "Lid", "Lip", "Lit", "Log", "Lot", "Low", "Mag",
+    "Man", "Map", "Mar", "Mas", "Mat", "Max", "May", "Med",
+    "Mel", "Men", "Met", "Mic", "Mid", "Mil", "Min", "Mit",
+    "Mix", "Mod", "Mom", "Mon", "Mud", "Mug", "Nab", "Nag",
+    "Nap", "Nat", "Nav", "Net", "New", "Nil", "Nod", "Non",
+    "Nor", "Not", "Now", "Nut", "Oak", "Oar", "Oat", "Off",
+    "Oil", "Old", "One", "Opt", "Orb", "Ore", "Org", "Our",
+    "Out", "Owl", "Own", "Pad", "Pal", "Pan", "Par", "Pas",
+    "Pat", "Paw", "Pay", "Pea", "Pen", "Per", "Pet", "Pic",
+    "Pie", "Pig", "Pin", "Pit", "Pod", "Pop", "Pot", "Pro",
+    "Pub", "Pug", "Pup", "Put", "Ram", "Ran", "Rap", "Rat",
+    "Raw", "Ray", "Red", "Rep", "Rib", "Rid", "Rim", "Rip",
+    "Rob", "Rod", "Roe", "Rom", "Row", "Rub", "Rug", "Run",
+    "Rut", "Rye", "Sap", "Sat", "Saw", "Say", "Sea", "See",
+    "Set", "Sew", "She", "Sho", "Sip", "Sir", "Sit", "Six",
+    "Ski", "Sky", "Sol", "Son", "Sow", "Soy", "Spa", "Spy",
+    "Sty", "Sub", "Sum", "Sun", "Tab", "Tag", "Tan", "Tap",
+    "Tar", "Tax", "Tea", "Tee", "Ten", "The", "Tie", "Til",
+    "Tin", "Tip", "Toe", "Tom", "Ton", "Too", "Top", "Tor",
+    "Toy", "Tri", "Try", "Tub", "Tug", "Two", "Use", "Van",
+    "Vat", "Vet", "Via", "Vow", "Wax", "Web", "Wed", "Wet",
+    "Who", "Why", "Wig", "Win", "Wit", "Won", "Wow", "Yak",
+    "Yam", "Yap", "Yaw", "Yea", "Yen", "Yes", "Yet", "Yew",
+    "You", "Zen", "Zip", "Zoo",
     ]
   };
   const FINE_WORD_INDEX_BY_BIOME = {};
@@ -84691,23 +84511,20 @@ return maplibregl$1;
       const w2i = Math.floor(pos / FINE_WORD_SPACE), w3i = pos % FINE_WORD_SPACE;
       const anchorWord = anchorCellToWord.get(anchor) || fallbackAnchorWord(anchor);
       const biome = biomeForCell(anchor);
-      return anchorWord + ":" + fineWord(w2i, biome) + "." + fineWord(w3i, biome);
+      return anchorWord + "." + fineWord(w2i, biome) + "." + fineWord(w3i, biome);
     } catch (e) { return fallbackWordCode(lat, lng); }
   }
 
   // decodeWordCode: reverses generateWordCode. Returns {lat,lng} or null if invalid/unrecognized.
   function decodeWordCode(address) {
     if (!h3Ready || typeof address !== "string") return null;
-    const trimmed = address.trim().toLowerCase();
-    const colonIdx = trimmed.indexOf(":");
-    if (colonIdx < 0) return null;
-    const anchor = anchorWordToCell.get(trimmed.slice(0, colonIdx));
+    const parts = address.trim().toLowerCase().split(".");
+    if (parts.length !== 3) return null;
+    const anchor = anchorWordToCell.get(parts[0]);
     if (!anchor) return null;
-    const fineParts = trimmed.slice(colonIdx + 1).split(".");
-    if (fineParts.length !== 2) return null;
     const biome = biomeForCell(anchor);
-    const w2i = fineWordToIndex(fineParts[0], biome);
-    const w3i = fineWordToIndex(fineParts[1], biome);
+    const w2i = fineWordToIndex(parts[1], biome);
+    const w3i = fineWordToIndex(parts[2], biome);
     if (w2i === null || w3i === null) return null;
     const pos = w2i * FINE_WORD_SPACE + w3i;
     try {
@@ -84817,7 +84634,7 @@ return maplibregl$1;
   function fallbackWordCode(lat, lng) {
     const key = lat.toFixed(5) + "," + lng.toFixed(5);
     const h1 = hashCode(key), h2 = hashCode(key + "#2"), h3v = hashCode(key + "#3");
-    return fallbackAnchorWord(h1) + ":" + fineWord(h2 % FINE_WORD_SPACE, "temperate") + "." + fineWord(h3v % FINE_WORD_SPACE, "temperate");
+    return fallbackAnchorWord(h1) + "." + fineWord(h2 % FINE_WORD_SPACE, "temperate") + "." + fineWord(h3v % FINE_WORD_SPACE, "temperate");
   }
 
   /* initSpatialAddressing() is called below, once settings (including any
@@ -84830,7 +84647,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "730";
+  const APP_VERSION = "694";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -85726,6 +85543,8 @@ return maplibregl$1;
   const precisionHexResValue = el("precisionHexResValue");
   const precisionHexMaxZoomOnlyToggle = el("precisionHexMaxZoomOnlyToggle");
   const res1HexToggle = el("res1HexToggle");
+  const poiQuickJumpBtn = el("poiQuickJumpBtn");
+  const poiQuickJumpList = el("poiQuickJumpList");
   const res1ShowIndexToggle = el("res1ShowIndexToggle");
   const res1ShowWordToggle = el("res1ShowWordToggle");
   const adminModeToggle = el("adminModeToggle");
@@ -88455,7 +88274,7 @@ return maplibregl$1;
       { t: "Import and export", d: "Bring in waypoints and routes from GPX, KML, KMZ, GeoJSON, CSV, Shapefile, FIT or plain text, and export them again.", go: "settings:Backup & sync", label: "Open Import and export" }
     ] },
     { title: "Settings and troubleshooting", items: [
-      { t: "Interface style", d: "Settings \u2192 Appearance switches between WayPointify\u2019s original look, an Apple (iOS) style and a Grey UI (stainless steel, as in ScoreKeeper) style. Only the look and the size of controls change; everything works the same. The choice is saved on each device.", go: "settings:Appearance", label: "Open Appearance" },
+      { t: "Interface style", d: "Settings \u2192 Appearance switches between WayPointify\u2019s original look, an Apple (iOS) style and a Grey UI (brushed steel) style. Only the look and the size of controls change; everything works the same. The choice is saved on each device.", go: "settings:Appearance", label: "Open Appearance" },
       { t: "Units and location marker", d: "Choose kilometres or miles, and the icon that shows where you are.", go: "settings:Units", label: "Open Units" },
       { t: "API keys", d: "Add free keys for Thunderforest maps (removes the watermark and enables the live Street map), OpenWeatherMap weather, and Gemini (AI itineraries, stories and narration).", go: "settings:Thunderforest API key", label: "Open API keys" },
       { t: "AI services and fallbacks", d: "Use ChatGPT, Groq, OpenRouter, Claude, Mistral, DeepSeek or any OpenAI-compatible service as well as, or instead of, Gemini. They're tried in the order you set: if one can't answer (out of free allowance, busy, or a bad key), the next takes over. Each has a Test button. Keys stay on this device.", go: "settings:AI services", label: "Open AI services" },
@@ -88884,9 +88703,6 @@ return maplibregl$1;
   }
 
   function refreshHomeUi() {
-    // "Use current location" is on by default: the button shows
-    // its On state unless the mode has been turned off.
-    homeUseLocationBtn.classList.toggle("on", settings.homeUseCurrentLocation !== false);
     const h = settings.home;
     if (h) {
       homeStatus.innerHTML = escapeHtml(h.name || "Home") + " set at <span class=\"mono\">" + h.lat.toFixed(5) + ", " + h.lng.toFixed(5) + "</span>";
@@ -88894,7 +88710,7 @@ return maplibregl$1;
       homeClearBtn.style.display = "block";
       homeBtn.title = "Edit home location";
     } else {
-      homeStatus.textContent = "No home set yet. The map opens on your current location.";
+      homeStatus.textContent = "No home set yet. The map opens on your last view until you set one.";
       homeFlyBtn.style.display = "none";
       homeClearBtn.style.display = "none";
       homeBtn.title = "Set home";
@@ -89526,7 +89342,7 @@ return maplibregl$1;
 
   /* ---------- Local data: folders, connections, favorites -----------*/
   function createConnectFolder(name) {
-    const folder = { id: genConnectId("cf"), name: name.trim() || "New folder", hidden: false, parentFolderId: null, createdAt: Date.now() };
+    const folder = { id: genConnectId("cf"), name: name.trim() || "New folder", hidden: false, createdAt: Date.now() };
     connectFolders.push(folder);
     saveConnectFolders();
     renderLinkList();
@@ -89552,9 +89368,8 @@ return maplibregl$1;
   function deleteConnectFolder(folderId) {
     const folder = connectFolders.find((f) => f.id === folderId);
     if (!folder) return;
-    if (!confirm('Delete "' + folder.name + '"? People and subfolders in it will be kept, just ungrouped.')) return;
+    if (!confirm('Delete "' + folder.name + '"? People in it will be kept, just ungrouped.')) return;
     connections.forEach((c) => { if (c.folderId === folderId) c.folderId = null; });
-    connectFolders.forEach((f) => { if (f.parentFolderId === folderId) f.parentFolderId = null; });
     connectFolders = connectFolders.filter((f) => f.id !== folderId);
     expandedLinkFolderIds.delete(folderId);
     saveConnectFolders();
@@ -89822,18 +89637,12 @@ return maplibregl$1;
     "</div>";
   }
   function linkFolderAccordionHtml(folder) {
-    const childFolders = connectFolders.filter((f) => f.parentFolderId === folder.id);
     const items = connections.filter((c) => c.folderId === folder.id);
     const expanded = expandedLinkFolderIds.has(folder.id);
     const bodyHtml = expanded
-      ? (() => {
-          const bodyEntries = childFolders.map((f) => ({ name: f.name, html: linkFolderAccordionHtml(f) }))
-            .concat(items.map((c) => ({ name: c.name, html: linkConnectionCardHtml(c) })))
-            .sort((a, b) => compareSortNames(a.name, b.name));
-          return bodyEntries.length === 0
-            ? '<div class="folder-accordion-empty">Empty — no one or subfolders yet.</div>'
-            : bodyEntries.map((e) => e.html).join("");
-        })()
+      ? (items.length === 0
+          ? '<div class="folder-accordion-empty">Empty — no one in this folder yet.</div>'
+          : items.map((c) => ({ name: c.name, html: linkConnectionCardHtml(c) })).sort((a, b) => compareSortNames(a.name, b.name)).map((e) => e.html).join(""))
       : "";
     return '<div class="folder-accordion' + (expanded ? " expanded" : "") + '" data-folder-id="' + folder.id + '">' +
       '<div class="folder-accordion-header" data-action="link-folder-toggle" data-id="' + folder.id + '">' +
@@ -89845,24 +89654,9 @@ return maplibregl$1;
           (folder.hidden ? "Share with this folder" : "Stop sharing with this folder") + '">' + icon(folder.hidden ? "eyeOff" : "eye", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="link-folder-rename" data-id="' + folder.id + '" title="Rename folder">' + icon("edit", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="link-folder-delete" data-id="' + folder.id + '" title="Delete folder">' + icon("trash", 14) + "</button>" +
-        '<button type="button" class="folder-header-grip" aria-label="Drag ' + escapeHtml(folder.name) + ' into a folder" title="Drag into a folder">' + icon("gripDots", 20) + "</button>" +
       "</div>" +
       '<div class="folder-accordion-body">' + bodyHtml + "</div>" +
     "</div>";
-  }
-  // V707: the folder id plus every descendant folder id, so a
-  // search/filter can tell whether a top-level folder's whole
-  // subtree holds a match.
-  function linkFolderTreeIds(folderId) {
-    const ids = new Set([folderId]);
-    let added = true;
-    while (added) {
-      added = false;
-      connectFolders.forEach((f) => {
-        if (f.parentFolderId && ids.has(f.parentFolderId) && !ids.has(f.id)) { ids.add(f.id); added = true; }
-      });
-    }
-    return ids;
   }
   function renderLinkList() {
     const query = (linkSearchInput.value || "").trim().toLowerCase();
@@ -89878,12 +89672,7 @@ return maplibregl$1;
     const visibleConnections = connections.filter(matches);
     const visibleIds = new Set(visibleConnections.map((c) => c.id));
     const ungrouped = visibleConnections.filter((c) => !c.folderId);
-    const foldersWithMatches = connectFolders.filter((f) => {
-      if (f.parentFolderId) return false; // only top-level folders at the root; children render inside their parent
-      if (!query && !statusFilter && !favOnly) return true;
-      const treeIds = linkFolderTreeIds(f.id);
-      return connections.some((c) => treeIds.has(c.folderId) && visibleIds.has(c.id));
-    });
+    const foldersWithMatches = connectFolders.filter((f) => connections.some((c) => c.folderId === f.id && visibleIds.has(c.id)) || (!query && !statusFilter && !favOnly));
     const entries = foldersWithMatches.map((f) => ({ name: f.name, html: linkFolderAccordionHtml(f) }))
       .concat(ungrouped.map((c) => ({ name: c.name, html: linkConnectionCardHtml(c) })))
       .sort((a, b) => compareSortNames(a.name, b.name));
@@ -89925,37 +89714,6 @@ return maplibregl$1;
         if (!c || !folder || c.folderId === folderId) return;
         moveConnectionToFolder(id, folderId);
         showToast('Moved to "' + folder.name + '"');
-      },
-    });
-    // V707: drag a Link folder into another Link folder (like
-    // Waypoint folders). All Link folders are movable; a drop is
-    // refused when the target is the folder itself or one of its
-    // descendants.
-    setupDragToFolder(linkPanelList, {
-      itemSelector: ".folder-accordion",
-      handleSelector: ".folder-header-grip",
-      ownHandleSelector: ":scope > .folder-accordion-header",
-      getItemId: (el) => {
-        const f = el.dataset.folderId && connectFolders.find((x) => x.id === el.dataset.folderId);
-        return f ? f.id : null;
-      },
-      isValidDropTarget: (headerEl, folderId) => {
-        const target = connectFolders.find((f) => f.id === headerEl.dataset.id);
-        return isValidNestTarget(folderId, target, connectFolders);
-      },
-      assignToFolder: (folderId, targetFolderId) => {
-        const folder = connectFolders.find((f) => f.id === folderId);
-        const target = connectFolders.find((f) => f.id === targetFolderId);
-        if (!folder || !target || folder.id === target.id) return;
-        if (!isValidNestTarget(folderId, target, connectFolders)) {
-          showToast('"' + folder.name + '" can\u2019t go inside "' + target.name + '".');
-          renderLinkList();
-          return;
-        }
-        folder.parentFolderId = target.id;
-        saveConnectFolders();
-        renderLinkList();
-        showToast('Moved "' + folder.name + '" into "' + target.name + '"');
       },
     });
     linkPanelList.querySelectorAll('[data-action="fly-to-connection"]').forEach((btn) => {
@@ -90898,6 +90656,12 @@ return maplibregl$1;
       ? { color: "#ef4444", weight: 2, opacity: 0.85, fillColor: "#ef4444", fillOpacity: 0.1 }
       : { color: "#ef4444", weight: 1, opacity: 0.5, fillColor: "#ef4444", fillOpacity: 0.03 };
   }
+  function hexHoverStyleFor(cell) {
+    const curated = !!settings.anchorOverrides[cell];
+    return curated
+      ? { opacity: 1, fillOpacity: 0.22 }
+      : { opacity: 1, fillOpacity: 0.12 };
+  }
 
   function buildHexGridLayer() {
     if (!h3Ready) return null;
@@ -90910,6 +90674,8 @@ return maplibregl$1;
         if (Math.max(...lngs) - Math.min(...lngs) > 180) return;
         const poly = L.polygon(boundary, Object.assign({ interactive: true }, hexStyleFor(cell)));
         poly.bindTooltip(anchorCellToWord.get(cell), { sticky: true, direction: "top", className: "mono" });
+        poly.on("mouseover", () => poly.setStyle(hexHoverStyleFor(cell)));
+        poly.on("mouseout", () => poly.setStyle(hexStyleFor(cell)));
         poly.on("click", (e) => {
           if (!adminMode) return; // just viewing the grid -- let the click pass through to the map underneath (e.g. to add a waypoint) instead of hijacking it
           L.DomEvent.stopPropagation(e);
@@ -90970,6 +90736,8 @@ return maplibregl$1;
           interactive: true, color: "#a78bfa", weight: 1, opacity: 0.5, fillColor: "#a78bfa", fillOpacity: 0.03
         });
         if (showTooltip) poly.bindTooltip(res1TooltipContent(cell, word), { sticky: true, direction: "top", className: "mono" });
+        poly.on("mouseover", () => poly.setStyle({ opacity: 1, fillOpacity: 0.14 }));
+        poly.on("mouseout", () => poly.setStyle({ opacity: 0.5, fillOpacity: 0.03 }));
         // No click handler at all -- this layer is purely a hover-based
         // viewing aid (see its own tooltip description), so a click should
         // reach the map underneath untouched (e.g. to add a waypoint at
@@ -91171,6 +90939,8 @@ return maplibregl$1;
             if (showIndex) parts.push(cell);
             poly.bindTooltip(parts.join("<br>"), { sticky: true, direction: "top", className: "mono" });
           } catch (err) { /* skip tooltip for this one cell rather than the whole layer */ }
+          poly.on("mouseover", () => poly.setStyle({ opacity: 1, fillOpacity: 0.16 }));
+          poly.on("mouseout", () => poly.setStyle({ opacity: 0.6, fillOpacity: 0.04 }));
         }
         poly.addTo(group);
       } catch (e) { /* skip malformed cell */ }
@@ -91236,14 +91006,12 @@ return maplibregl$1;
   // and styled distinctly, per the visual-hierarchy requirement.
   const poiCampsitesLayer = L.layerGroup();
   const poiGasLayer = L.layerGroup();
-  const poiChargingLayer = L.layerGroup();
-  const poiRestaurantLayer = L.layerGroup();
   const poiAttractionsLayer = L.layerGroup();
+  const poiHistoricLayer = L.layerGroup();
   const poiViewpointRestLayer = L.layerGroup();
   const POI_LAYER_BY_CATEGORY = {
-    campsite: poiCampsitesLayer, gas: poiGasLayer, charging: poiChargingLayer,
-    restaurant: poiRestaurantLayer, attraction: poiAttractionsLayer,
-    viewpointRest: poiViewpointRestLayer
+    campsite: poiCampsitesLayer, gas: poiGasLayer, attraction: poiAttractionsLayer,
+    historic: poiHistoricLayer, viewpointRest: poiViewpointRestLayer
   };
   // Campsites (and rest areas, grouped with viewpoints per the spec) are
   // high-priority and load at broad zoom levels; secondary categories
@@ -91252,18 +91020,16 @@ return maplibregl$1;
   const POI_MIN_ZOOM_PRIMARY = 8;
   const POI_MIN_ZOOM_SECONDARY = 10;
 
-  let poiDiscoveryEnabled = false; // off by default -- nothing searches and no pins show until a POI toggle is flipped on
+  let poiDiscoveryEnabled = true; // points of interest always show by default -- there is no toggle; the place server answering is the only gate
   let poiFetchDebounce = null;
-  let aiPoiSearchGen = 0; // a newer AI search supersedes an older one, so a slow answer can never overwrite fresher results
-  let lastAiPoiCenter = null; // [lat, lng] of the last AI search, so a small pan does not cost another AI call
-  let lastAiPoiZoom = null;
-  let aiPoiNoKeyToastShown = false; // the "add a key" hint shows at most once per session
-  let poiCategoryEnabled = { campsite: false, gas: false, charging: false, restaurant: false, attraction: false, viewpointRest: false };
+  let poiFetchGen = 0; // a newer fetch bumps this; a scheduled retry skips itself when it no longer matches, so it can never overwrite fresh results
+  let poiFetchAbortController = null;
+  let poiCategoryEnabled = { campsite: true, gas: true, attraction: true, historic: true, viewpointRest: true };
   let poiFocusHideWaypoints = false; // while a POI category jump is in focus, saved waypoint pins are hidden from the map (not the list) so the POI pins stand out
   let poiFocusKeepWaypointId = null; // the navigation destination's waypoint, if it is one -- its pin stays while the rest hide
 
   function poiCategoryLabel(category) {
-    return { campsite: "campsite", gas: "gas station", charging: "charging station", restaurant: "restaurant", attraction: "attraction", viewpointRest: "viewpoint/rest stop" }[category] || "point of interest";
+    return { campsite: "campsite", gas: "gas station", attraction: "attraction", historic: "historic site", viewpointRest: "viewpoint/rest stop" }[category] || "point of interest";
   }
   // Deliberately large: the map tiles draw their own tiny POI glyphs
   // (a ~10px fuel pump for a gas station), so our pins have to dominate
@@ -91273,9 +91039,8 @@ return maplibregl$1;
     return {
       campsite: { icon: "tent", color: "#22c55e", size: 40 },
       gas: { icon: "fuel", color: "#f97316", size: 40 },
-      charging: { icon: "zap", color: "#84cc16", size: 40 },
-      restaurant: { icon: "utensils", color: "#ef4444", size: 40 },
       attraction: { icon: "sparkles", color: "#a855f7", size: 36 },
+      historic: { icon: "landmark", color: "#78716c", size: 36 },
       viewpointRest: { icon: "binoculars", color: "#0ea5e9", size: 36 }
     }[category];
   }
@@ -91288,6 +91053,18 @@ return maplibregl$1;
       iconAnchor: [cfg.size / 2, cfg.size / 2],
       popupAnchor: [0, -cfg.size / 2]
     });
+  }
+  // Reads directly off OSM's own tag scheme -- the categories aren't
+  // mutually exclusive in OSM (a node could carry both historic= and
+  // tourism=attraction), so this picks one deterministically, campsite
+  // first, matching its stated priority over the secondary categories.
+  function classifyPoiTags(tags) {
+    if (tags.tourism === "camp_site") return "campsite";
+    if (tags.amenity === "fuel") return "gas";
+    if (tags.tourism === "attraction") return "attraction";
+    if (tags.historic) return "historic";
+    if (tags.tourism === "viewpoint" || tags.highway === "rest_area") return "viewpointRest";
+    return null;
   }
   function buildPoiPopupHtml(tags, category) {
     const name = tags.name || ("Unnamed " + poiCategoryLabel(category));
@@ -91302,6 +91079,49 @@ return maplibregl$1;
     html += '<button type="button" class="poi-popup-route-btn" data-action="add-poi-to-route">Add to route</button></div>';
     return html;
   }
+  function buildOverpassPoiQuery(bounds, includeSecondary) {
+    const bbox = bounds.getSouth() + "," + bounds.getWest() + "," + bounds.getNorth() + "," + bounds.getEast();
+    const parts = [
+      'node["tourism"="camp_site"](' + bbox + ");",
+      'way["tourism"="camp_site"](' + bbox + ");",
+      'relation["tourism"="camp_site"](' + bbox + ");",
+      'node["highway"="rest_area"](' + bbox + ");",
+      'way["highway"="rest_area"](' + bbox + ");",
+      'node["tourism"="viewpoint"](' + bbox + ");",
+      'way["tourism"="viewpoint"](' + bbox + ")."
+    ];
+    if (includeSecondary) {
+      parts.push(
+        'node["amenity"="fuel"](' + bbox + ");",
+        'way["amenity"="fuel"](' + bbox + ");",
+        'node["tourism"="attraction"](' + bbox + ");",
+        'way["tourism"="attraction"](' + bbox + ");",
+        'node["historic"](' + bbox + ");",
+        'way["historic"](' + bbox + ")."
+      );
+    }
+    // out center body -- ways/relations return their computed center
+    // point (fast marker placement, no need to fetch/trace full
+    // geometry) alongside the full tag set.
+    return "[out:json][timeout:25];(" + parts.join("") + ");out center body;";
+  }
+  function renderPoiElements(elements) {
+    Object.values(POI_LAYER_BY_CATEGORY).forEach((layer) => layer.clearLayers());
+    elements.forEach((el) => {
+      const tags = el.tags || {};
+      const category = classifyPoiTags(tags);
+      if (!category) return;
+      const lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+      const lng = el.lon != null ? el.lon : (el.center && el.center.lon);
+      if (lat == null || lng == null) return;
+      const marker = L.marker([lat, lng], { icon: poiDivIconFor(category) });
+      marker.bindPopup(buildPoiPopupHtml(tags, category));
+      marker._poiTags = tags;
+      marker._poiCategory = category;
+      POI_LAYER_BY_CATEGORY[category].addLayer(marker);
+    });
+    applyPoiCategoryVisibility();
+  }
   function applyPoiCategoryVisibility() {
     Object.keys(POI_LAYER_BY_CATEGORY).forEach((category) => {
       const layer = POI_LAYER_BY_CATEGORY[category];
@@ -91310,166 +91130,54 @@ return maplibregl$1;
       else if (!shouldShow && map.hasLayer(layer)) map.removeLayer(layer);
     });
   }
-  // Points of interest now come from AI search (V719), not the
-  // flaky place servers. The AI is asked for real, currently
-  // operating places of the enabled categories near the map
-  // centre (web search, so it uses current facts, not memory),
-  // and the returned places render as the category's pins.
-  function buildAiPoiPrompt(categories, center, radiusKm) {
-    const descriptions = {
-      gas: "gas stations",
-      charging: "EV charging stations",
-      restaurant: "restaurants (including fast food and cafes)",
-      viewpointRest: "viewpoints and rest stops",
-      campsite: "campsites and campgrounds (including provincial, township and private campgrounds, and trailer parks)",
-      attraction: "attractions and sightseeing (including historic sites)"
-    };
-    const lines = categories.map((c) => "- " + descriptions[c] + ' (category "' + c + '")').join("\n");
-    return "You are a place finder. Find real, currently operating places near latitude " + center.lat.toFixed(4) +
-      ", longitude " + center.lng.toFixed(4) + ", within about " + radiusKm + " km.\n\n" +
-      "Categories to find (up to 8 real places per category):\n" + lines + "\n\n" +
-      'Your entire response must be ONLY the JSON array -- no other text, no explanation, no markdown, no code fences. Each item must have: "name" (the place\'s real name), "lat" (latitude as a number), ' +
-      '"lng" (longitude as a number), "category" (exactly one of: ' + categories.map((c) => '"' + c + '"').join(", ") + '), ' +
-      'and "type" (a short descriptor, e.g. "gas station", "EV charging", "restaurant", "campground"). ' +
-      "Only include places you can actually locate -- do not invent places or guess coordinates. " +
-      "If a category has no real places nearby, leave it out.\n\n" +
-      'Example: [{"name":"Petro-Canada","lat":45.4231,"lng":-75.6982,"category":"gas","type":"gas station"}]';
-  }
-  // A persistent message in the search results area (stays
-  // visible until the next search), so the outcome of a POI
-  // search is unmistakable -- a toast alone is too easy to miss.
-  // The results element is display:none until the "show" class
-  // is added (same as runNearbySearch's msg helper).
-  function showPoiSearchMessage(text) {
-    const resultsEl = el("searchResults");
-    if (resultsEl) { resultsEl.innerHTML = '<div class="search-result-row search-result-message">' + escapeHtml(text) + "</div>"; resultsEl.classList.add("show"); }
-  }
-  // A short, safe reason for a failed AI call: the error
-  // message, capped, with anything that looks like a credential
-  // (key=..., a long token) blanked out.
-  function aiPoiErrorReason(e) {
-    let m = String((e && e.message) || "no answer");
-    m = m.replace(/(key|token|api[_-]?key)=[^\s&"']+/gi, "$1=\u2026");
-    m = m.replace(/\b[A-Za-z0-9_\-]{32,}\b/g, "\u2026");
-    return m.slice(0, 120);
-  }
-  async function searchPoisWithAI(fromToggle) {
-    const gen = ++aiPoiSearchGen;
-    clearTimeout(poiFetchDebounce); // a setView just fired moveend and queued a duplicate search; this direct call is the one that runs
-    if (!poiDiscoveryEnabled) return false;
-    if (map.getZoom() < POI_MIN_ZOOM_PRIMARY) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return false; }
-    // The V715 gating survives: below zoom 10 only the primary
-    // categories (campsites, viewpoints) are asked for.
-    const isSecondary = (c) => c === "gas" || c === "charging" || c === "restaurant" || c === "attraction";
-    const enabledCategories = POI_TOGGLE_CATEGORIES.filter((c) => poiCategoryEnabled[c] && (map.getZoom() >= POI_MIN_ZOOM_SECONDARY || !isSecondary(c)));
-    if (!enabledCategories.length) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return false; }
-    if (!aiAvailable()) {
-      // An explicit toggle always gets an answer (the user just
-      // asked, so they deserve to know why nothing appeared);
-      // automatic searches (load, pan) mention it once a session.
-      if (fromToggle || !aiPoiNoKeyToastShown) {
-        aiPoiNoKeyToastShown = true;
-        showToast("Add a Gemini key in Settings to search for points of interest.");
-        showPoiSearchMessage("Add a Gemini key in Settings to search for points of interest.");
-      }
-      return false;
-    }
-    const center = map.getCenter();
-    const bounds = map.getBounds();
-    const radiusKm = Math.max(1, Math.min(50, Math.round(map.distance(center, bounds.getNorthEast()) / 1000)));
-    let text;
-    try {
-      // Web search WITHOUT json mode: Gemini rejects JSON mode
-      // (responseMimeType application/json) together with the
-      // Google Search tool, so the JSON array is pulled out of
-      // the returned text with aiExtractJson instead.
-      text = await callAI(buildAiPoiPrompt(enabledCategories, center, radiusKm), { webSearch: true });
-    } catch (e) {
-      if (gen !== aiPoiSearchGen) return false; // superseded by a newer search
-      // The web search failed -- either no web-capable service is
-      // set up, or the one that was tried (usually Gemini) couldn't
-      // answer. Fall back to the model's own knowledge so the other
-      // configured AIs (Groq, OpenAI, ...) get a turn instead of
-      // failing outright. callAI tries every ready provider in
-      // order, and names the one that picks it up.
+  async function fetchAndRenderPois(retryCount) {
+    retryCount = retryCount || 0;
+    const gen = ++poiFetchGen; // this attempt's generation; a retry only runs while it is still the latest
+    clearTimeout(poiFetchDebounce); // a setView just fired moveend and queued a duplicate fetch; this direct call is the one that runs
+    if (!poiDiscoveryEnabled) return;
+    if (map.getZoom() < POI_MIN_ZOOM_PRIMARY) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return; }
+    if (poiFetchAbortController) poiFetchAbortController.abort();
+    poiFetchAbortController = new AbortController();
+    const includeSecondary = map.getZoom() >= POI_MIN_ZOOM_SECONDARY;
+    const query = buildOverpassPoiQuery(map.getBounds(), includeSecondary);
+    let data = null;
+    const signal = poiFetchAbortController.signal, servers = overpassEndpoints();
+    // The main OpenStreetMap place server first (or whichever answered last), then its mirrors.
+    for (let k = 0; k < servers.length && !data; k++) {
+      const idx = ((overpassEndpoints.preferred || 0) + k) % servers.length;
       try {
-        text = await callAI(buildAiPoiPrompt(enabledCategories, center, radiusKm), {});
-      } catch (e2) {
-        if (gen !== aiPoiSearchGen) return false;
-        const reason = aiPoiErrorReason(e2);
-        showToast("Couldn't search for points of interest right now. (" + reason + ")");
-        showPoiSearchMessage("Couldn't search for points of interest right now. (" + reason + ")");
-        return false;
+        const resp = await fetch(servers[idx], { method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal });
+        if (!resp.ok) throw new Error("Overpass returned " + resp.status);
+        data = await resp.json();
+        overpassEndpoints.preferred = idx;
+      } catch (e) {
+        if (e && e.name === "AbortError") return; // superseded by a newer request -- not a real failure
+        console.warn("[poi-discovery] place server " + (idx + 1) + " failed:", e && e.message);
       }
     }
-    if (gen !== aiPoiSearchGen) return false; // superseded by a newer search
-    let results;
-    try { results = JSON.parse(aiExtractJson(text)); } catch (e) {
-      // The AI answered, but not with a usable list -- say so
-      // instead of leaving the user staring at an empty map.
-      showToast("The search didn't return usable places. Try again.");
-      showPoiSearchMessage("The search didn't return usable places. Try again.");
-      return false;
+    if (!data) {
+      // Every place server failed -- usually the main one answering 502
+      // "at capacity" while the mirrors are slow. That is transient, so
+      // try the whole rotation again (the backoff the server asks for)
+      // instead of giving up and leaving the map with only the tiles'
+      // own tiny glyphs. Only the failure toast appears, after the
+      // retries are spent, so the user is not told it failed while a
+      // retry is still in flight.
+      if (retryCount < 2) {
+        const delayMs = (retryCount + 1) * 4000;
+        setTimeout(() => {
+          if (gen === poiFetchGen && poiDiscoveryEnabled) fetchAndRenderPois(retryCount + 1);
+        }, delayMs);
+        return;
+      }
+      showToast("Couldn't load nearby points of interest right now.");
+      return;
     }
-    if (!Array.isArray(results)) {
-      showToast("The search didn't return usable places. Try again.");
-      showPoiSearchMessage("The search didn't return usable places. Try again.");
-      return false;
-    }
-    lastAiPoiCenter = [center.lat, center.lng];
-    lastAiPoiZoom = map.getZoom();
-    const added = renderAiPoiResults(results);
-    if (added === 0) {
-      // The search ran but nothing usable came back -- say so, so
-      // "found nothing" is distinct from "didn't run".
-      const label = enabledCategories.length === 1 ? POI_TOGGLE_LABELS[enabledCategories[0]].toLowerCase() : "places";
-      showToast("No " + label + " found nearby.");
-      showPoiSearchMessage("No " + label + " found nearby.");
-      return false;
-    }
-    return true;
-  }
-  function renderAiPoiResults(results) {
-    Object.values(POI_LAYER_BY_CATEGORY).forEach((layer) => layer.clearLayers());
-    // Distances are measured from the user's position when known,
-    // otherwise from the map centre.
-    const poiRefPt = (lastLivePosition && isFinite(lastLivePosition.lat))
-      ? L.latLng(lastLivePosition.lat, lastLivePosition.lng)
-      : map.getCenter();
-    let added = 0;
-    results.forEach((r) => {
-      if (!r || typeof r.name !== "string" || !r.name) return;
-      const lat = Number(r.lat), lng = Number(r.lng);
-      if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
-      const category = r.category;
-      if (!POI_LAYER_BY_CATEGORY[category]) return;
-      const cfg = poiIconConfigFor(category);
-      const tags = { name: r.name, amenity: (typeof r.type === "string" && r.type) || poiCategoryLabel(category) };
-      const marker = L.marker([lat, lng], { icon: poiDivIconFor(category) });
-      marker.bindPopup(buildPoiPopupHtml(tags, category));
-      // The name on hover: a tooltip just above the pin, so mousing
-      // over a found place says what it is without a click.
-      const poiDistKm = map.distance(poiRefPt, [lat, lng]) / 1000;
-      marker.bindTooltip(escapeHtml(r.name) + " \u00b7 " + fmtNearbyKm(poiDistKm), { direction: "top", offset: [0, -(cfg.size / 2 + 6)], opacity: 0.95 });
-      marker._poiTags = tags;
-      marker._poiCategory = category;
-      POI_LAYER_BY_CATEGORY[category].addLayer(marker);
-      added++;
-    });
-    applyPoiCategoryVisibility();
-    return added;
+    renderPoiElements((data && data.elements) || []);
   }
   function schedulePoiFetch() {
     clearTimeout(poiFetchDebounce);
-    poiFetchDebounce = setTimeout(() => {
-      // An AI call costs quota, so only re-search when the view has
-      // actually moved somewhere new (centre > 500 m, or a zoom
-      // change), not on every small pan.
-      const center = map.getCenter();
-      const moved = !lastAiPoiCenter || map.distance(center, lastAiPoiCenter) > 500;
-      const zoomed = lastAiPoiZoom == null || map.getZoom() !== lastAiPoiZoom;
-      if (moved || zoomed) searchPoisWithAI();
-    }, 600);
+    poiFetchDebounce = setTimeout(fetchAndRenderPois, 600);
   }
   // Bridges a discovered POI into the real, permanent waypoint system --
   // same data shape CSV/GPX/etc. import produces, so it inherits region
@@ -91517,69 +91225,120 @@ return maplibregl$1;
     }
   });
 
-  // Points of interest, redesigned (V717) and hooked up to AI
-  // search (V719). Each category is a toggle in a two-column
-  // grid, OFF by default (V720). Turning one on closes the Layers
-  // panel back to the main map and asks the AI to search the area
-  // on screen for that category, so its pins appear at once;
-  // turning one off takes that category's pins down.
-  const POI_TOGGLE_CATEGORIES = ["gas", "charging", "restaurant", "viewpointRest", "campsite", "attraction"];
-  const POI_TOGGLE_LABELS = { gas: "Gas Stations", charging: "Charging Stations", restaurant: "Restaurants", viewpointRest: "Viewpoints & Rest Stops", campsite: "Campsites", attraction: "Attractions & Sightseeing" };
-  function renderPoiToggleGrid() {
-    const grid = el("poiToggleGrid");
-    if (!grid) return;
-    grid.innerHTML = POI_TOGGLE_CATEGORIES.map((category) => {
+  // Quick-jump dropdown: a labeled shortcut (icon + name per row, matching
+  // the actual marker styling) that isolates ONE category and jumps there,
+  // as a faster alternative to manually finding + toggling one checkbox
+  // among the five above. Deliberately does NOT route anywhere on its
+  // own -- it only shows that category's pins; routing still happens by
+  // tapping an actual resulting pin's own popup, so nothing here guesses
+  // which specific gas station (say) someone actually wants.
+  const POI_QUICK_JUMP_CATEGORIES = ["campsite", "gas", "attraction", "historic", "viewpointRest"];
+  function renderPoiQuickJumpList() {
+    const showAllRow = '<div class="folder-picker-row" data-action="show-all-poi">' +
+      '<span class="icon">' + icon("layers", 16) + '</span><span>Show all points of interest</span></div>';
+    poiQuickJumpList.innerHTML = showAllRow + POI_QUICK_JUMP_CATEGORIES.map((category) => {
       const cfg = poiIconConfigFor(category);
-      return '<label class="layers-option poi-toggle-cell">' +
-        '<span class="poi-toggle-icon" style="color:' + cfg.color + ';">' + icon(cfg.icon, 18) + '</span>' +
-        '<span class="poi-toggle-name">' + POI_TOGGLE_LABELS[category] + '</span>' +
-        '<input type="checkbox" data-poi-category="' + category + '"' + (poiCategoryEnabled[category] ? " checked" : "") + '>' +
-        '</label>';
+      const label = { campsite: "Campsites", gas: "Gas stations", attraction: "Attractions & sightseeing", historic: "Historic sites", viewpointRest: "Viewpoints & rest stops" }[category];
+      return '<div class="folder-picker-row" data-action="jump-to-poi-category" data-category="' + category + '">' +
+        '<span class="icon" style="color:' + cfg.color + ';">' + icon(cfg.icon, 16) + '</span><span>' + label + '</span></div>';
     }).join("");
-    grid.querySelectorAll('input[data-poi-category]').forEach((input) => {
-      input.addEventListener("change", () => setPoiCategoryEnabled(input.dataset.poiCategory, input.checked));
+    poiQuickJumpList.querySelector('[data-action="show-all-poi"]').addEventListener("click", showAllPoiCategories);
+    poiQuickJumpList.querySelectorAll('[data-action="jump-to-poi-category"]').forEach((row) => {
+      row.addEventListener("click", () => jumpToPoiCategory(row.dataset.category));
     });
   }
-  function setPoiCategoryEnabled(category, enabled) {
-    poiCategoryEnabled[category] = enabled;
+  function openPoiQuickJumpList() {
+    renderPoiQuickJumpList();
+    poiQuickJumpList.classList.remove("hidden");
+  }
+  function closePoiQuickJumpList() {
+    poiQuickJumpList.classList.add("hidden");
+  }
+  poiQuickJumpBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (poiQuickJumpList.classList.contains("hidden")) openPoiQuickJumpList();
+    else closePoiQuickJumpList();
+  });
+  document.addEventListener("click", (e) => {
+    if (!poiQuickJumpList.classList.contains("hidden") && !poiQuickJumpList.contains(e.target) && e.target !== poiQuickJumpBtn) closePoiQuickJumpList();
+  });
+  // Isolates the chosen category (turns the other four off, mirroring the
+  // choice in the checkboxes below so they never silently disagree with
+  // what's actually showing), then shows that category at the map's
+  // current view -- re-centring on the user's GPS fix if one arrives and
+  // it is somewhere else -- at a zoom level guaranteed to be at or above
+  // whatever this category's own gating threshold is, so results actually
+  // appear immediately rather than silently requiring a further zoom-in
+  // first.
+  // The off-ramp from a jump's focus: every category on again, waypoint
+  // pins back, and a fresh fetch for the current view. (The master
+  // toggle that used to do this is gone -- everything shows by default
+  // now -- so this row in the jump list is the way back.)
+  function showAllPoiCategories() {
+    closePoiQuickJumpList();
+    POI_QUICK_JUMP_CATEGORIES.forEach((c) => { poiCategoryEnabled[c] = true; });
+    poiFocusHideWaypoints = false;
+    poiFocusKeepWaypointId = null;
+    refreshAllWaypointMarkerVisibility();
+    applyPoiCategoryVisibility();
+    fetchAndRenderPois();
+    showToast("Showing all nearby points of interest.");
+  }
+
+  function jumpToPoiCategory(category) {
+    closePoiQuickJumpList();
+    POI_QUICK_JUMP_CATEGORIES.forEach((c) => { poiCategoryEnabled[c] = (c === category); });
     poiDiscoveryEnabled = true;
-    if (enabled) {
-      // Make sure the category can actually load: zoom in to its
-      // gating threshold if below it, but never zoom out (V715).
-      const isSecondary = category === "gas" || category === "charging" || category === "restaurant" || category === "attraction";
-      const minZoom = isSecondary ? POI_MIN_ZOOM_SECONDARY : POI_MIN_ZOOM_PRIMARY;
-      if (map.getZoom() < minZoom) map.setView(map.getCenter(), minZoom, { animate: false });
-      // Back to the main screen: hide the Layers panel, then send
-      // the search directly to the AI that is enabled -- no search
-      // bar entry, no Enter. The search-bar spinner shows from
-      // the moment the toggle triggers the search until it
-      // settles, so the user can see the search is actually
-      // happening. The "Showing nearby..." confirmation only
-      // appears when the search actually ran -- otherwise the
-      // "add a key" (or "couldn't search") message stands on its
-      // own.
-      layersPanel.classList.remove("show");
-      layersToggleBtn.classList.remove("active");
-      const poiSpinnerEl = el("searchSpinner");
-      if (poiSpinnerEl) poiSpinnerEl.style.display = "block";
-      searchPoisWithAI(true).then((ok) => {
-        if (poiSpinnerEl) poiSpinnerEl.style.display = "none";
-        if (ok) showToast("Showing nearby " + POI_TOGGLE_LABELS[category].toLowerCase() + ".");
-      }).catch(() => {
-        if (poiSpinnerEl) poiSpinnerEl.style.display = "none";
-      });
-    } else {
+    poiFocusHideWaypoints = true;
+    poiFocusKeepWaypointId = findNavDestinationWaypointId();
+    refreshAllWaypointMarkerVisibility();
+    // Primary categories (campsites) are sparser and benefit from a wider
+    // view; secondary ones (gas, attractions, historic) are denser, so a
+    // closer zoom keeps results legible instead of cluttered -- both
+    // stay comfortably above their own fetch-gating threshold either way.
+    const isSecondary = category === "gas" || category === "attraction" || category === "historic";
+    const targetZoom = isSecondary ? Math.max(POI_MIN_ZOOM_SECONDARY, 12) : Math.max(POI_MIN_ZOOM_PRIMARY, 10);
+    const label = { campsite: "campsites", gas: "gas stations", attraction: "attractions", historic: "historic sites", viewpointRest: "viewpoints & rest stops" }[category];
+    const goToView = (center) => {
+      // No zoom animation: an animated setView fires moveend twice (once
+      // at the start, once when the animation settles), and the second
+      // one queues a duplicate fetch 600 ms out. An instant jump fires
+      // it once, synchronously, and the fetch below cancels that one.
+      map.setView(center, targetZoom, { animate: false });
       applyPoiCategoryVisibility();
+      fetchAndRenderPois();
+      showToast("Showing nearby " + label + (poiFocusHideWaypoints ? ". Waypoints hidden." : "."));
+    };
+    // Show results at the map's current view right away -- the user is
+    // already looking at the area they care about, and waiting on a GPS
+    // fix first left the jump looking dead whenever the fix was slow
+    // (permission prompt unanswered, Wi-Fi positioning, location off).
+    // If a fix arrives and it is somewhere else, re-centre there and
+    // re-fetch; if it never arrives, the current-view results stand.
+    goToView(map.getCenter());
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const gps = [pos.coords.latitude, pos.coords.longitude];
+          if (map.distance(gps, map.getCenter()) > 500) goToView(gps);
+        },
+        () => {}, // no fix -- the current-view results already stand
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
     }
   }
-  renderPoiToggleGrid();
 
   map.on("moveend", () => {
     if (!poiDiscoveryEnabled) return;
     schedulePoiFetch();
   });
 
-
+  // Points of interest show by default, so fetch once on open rather
+  // than waiting for the first pan or zoom to trigger a moveend.
+  // Deferred: a direct call here would run before the script reaches
+  // the overpassEndpoints.preferred = 0 assignment, leaving the fetch
+  // URL undefined.
+  setTimeout(fetchAndRenderPois, 0);
 
   /* ---------- Admin mode: curate anchor region names ---------- */
   function refreshCuratedCount() {
@@ -94393,12 +94152,6 @@ return maplibregl$1;
     );
   }
   centerOnCurrentLocation(null, () => {
-    // "Use current location" is the default: when it is on and
-    // the opening fix failed, do NOT fall back to the saved home
-    // (it may be a stale coordinate far from where the user is
-    // now) -- keep the default view instead. The saved home is
-    // only used for the opening view when the mode is off.
-    if (settings.homeUseCurrentLocation !== false) return;
     if (settings.home) {
       map.setView([settings.home.lat, settings.home.lng], settings.home.zoom);
     } else if (waypoints.length > 0) {
@@ -102439,38 +102192,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         showToast('Moved to "' + folder.name + '"');
       },
     });
-    // V707: drag a route folder into another route folder (like
-    // Waypoint folders). All route folders are movable; a drop is
-    // refused when the target is the folder itself or one of its
-    // descendants.
-    setupDragToFolder(routesPanelList, {
-      itemSelector: ".folder-accordion",
-      handleSelector: ".folder-header-grip",
-      ownHandleSelector: ":scope > .folder-accordion-header",
-      getItemId: (el) => {
-        const f = el.dataset.folderId && rideFolders.find((x) => x.id === el.dataset.folderId);
-        return f ? f.id : null;
-      },
-      isValidDropTarget: (headerEl, folderId) => {
-        const target = rideFolders.find((f) => f.id === headerEl.dataset.id);
-        return isValidNestTarget(folderId, target, rideFolders);
-      },
-      assignToFolder: (folderId, targetFolderId) => {
-        const folder = rideFolders.find((f) => f.id === folderId);
-        const target = rideFolders.find((f) => f.id === targetFolderId);
-        if (!folder || !target || folder.id === target.id) return;
-        if (!isValidNestTarget(folderId, target, rideFolders)) {
-          showToast('"' + folder.name + '" can\u2019t go inside "' + target.name + '".');
-          renderRoutesList();
-          return;
-        }
-        folder.parentFolderId = target.id;
-        folder.updatedAt = Date.now();
-        saveRideFolders();
-        renderRoutesList();
-        showToast('Moved "' + folder.name + '" into "' + target.name + '"');
-      },
-    });
     refreshRoutesAzPickerAvailability();
     refreshListFilterControls();
     applyRoutesSearchFilter();
@@ -102636,38 +102357,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         saveMeasurements();
         renderMeasurementsList();
         showToast('Moved to "' + folder.name + '"');
-      },
-    });
-    // V707: drag a measurement folder into another measurement
-    // folder (like Waypoint folders). All measurement folders are
-    // movable; a drop is refused when the target is the folder
-    // itself or one of its descendants.
-    setupDragToFolder(measurementsPanelList, {
-      itemSelector: ".folder-accordion",
-      handleSelector: ".folder-header-grip",
-      ownHandleSelector: ":scope > .folder-accordion-header",
-      getItemId: (el) => {
-        const f = el.dataset.folderId && measurementFolders.find((x) => x.id === el.dataset.folderId);
-        return f ? f.id : null;
-      },
-      isValidDropTarget: (headerEl, folderId) => {
-        const target = measurementFolders.find((f) => f.id === headerEl.dataset.id);
-        return isValidNestTarget(folderId, target, measurementFolders);
-      },
-      assignToFolder: (folderId, targetFolderId) => {
-        const folder = measurementFolders.find((f) => f.id === folderId);
-        const target = measurementFolders.find((f) => f.id === targetFolderId);
-        if (!folder || !target || folder.id === target.id) return;
-        if (!isValidNestTarget(folderId, target, measurementFolders)) {
-          showToast('"' + folder.name + '" can\u2019t go inside "' + target.name + '".');
-          renderMeasurementsList();
-          return;
-        }
-        folder.parentFolderId = target.id;
-        folder.updatedAt = Date.now();
-        saveMeasurementFolders();
-        renderMeasurementsList();
-        showToast('Moved "' + folder.name + '" into "' + target.name + '"');
       },
     });
     refreshMeasurementsAzPickerAvailability();
@@ -103767,10 +103456,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         locateBtn.disabled = false; locateBtn.innerHTML = icon("navigation", 18);
         const { latitude, longitude } = pos.coords;
         flyTo(latitude, longitude, 16);
-        // Show the position at once on the live dot (the one the
-        // continuous watcher keeps following) rather than a second
-        // marker that would go stale the moment the user moves.
-        updateLivePositionMarker(latitude, longitude, pos.coords.heading, pos.coords.speed);
         handleMapPick(latitude, longitude, true);
       },
       (err) => {
@@ -105532,12 +105217,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
      "offline" is only reported when the device really is offline. */
   // (A function, so the list is available from the very start of the app.)
   function overpassEndpoints() {
-    // VK Maps is the backup, tried only after the three primary
-    // servers (FOSSGIS + the two Private.coffee hostnames, which
-    // share one backend) have failed. It answered with current data
-    // on 2026-12-05 while the primaries were down, though it can be
-    // slow and sometimes returns 504.
-    return ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.vk.com/osm/tools/overpass/api/interpreter"];
+    return ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
   }
   overpassEndpoints.preferred = 0;
   async function overpassQuery(query, timeoutMs) {
@@ -105553,17 +105233,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           method: "POST", body: "data=" + encodeURIComponent(query), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctrl.signal
         });
         if (resp.ok) {
-          let data;
-          try {
-            data = await resp.json();
-          } catch (parseErr) {
-            // The server answered but with something that isn't JSON
-            // (e.g. an HTML error page while its database is down) --
-            // a server problem, not a network failure, so say so and
-            // try the next server.
-            lastErr = "the place service answered with something unexpected";
-            continue;
-          }
+          const data = await resp.json();
           if (data && typeof data.remark === "string" && /runtime error|timed out|out of memory/i.test(data.remark)) { lastErr = "the place service ran out of time"; continue; }
           overpassEndpoints.preferred = idx;
           return { ok: true, elements: (data && data.elements) || [] };
@@ -105787,7 +105457,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
       }]);
       return;
     }
-    const addressMatch = /^[a-z]+:[a-z]+\.[a-z]+$/i.test(q.trim());
+    const addressMatch = /^[a-z]+\.[a-z]+\.[a-z]+$/i.test(q.trim());
     if (addressMatch) {
       const decoded = decodeWordCode(q);
       if (decoded) {
@@ -105997,7 +105667,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
      AI first when one is set up, with the built-in kinds as the backup. */
   function searchLooksLikeAddress(q) {
     const t = String(q || "").trim();
-    return /^[-+]?\d/.test(t) || /^[a-z]+:[a-z]+\.[a-z]+$/i.test(t) || !!parseLatLngQuery(t);
+    return /^[-+]?\d/.test(t) || /^[a-z]+\.[a-z]+\.[a-z]+$/i.test(t) || !!parseLatLngQuery(t);
   }
   function nearbyQueryText(q) { return String(q || "").toLowerCase().trim().replace(/^(find|show( me)?|where('s| is)( the)?( nearest| closest)?|nearest|closest|any)\s+/, "").replace(/\s+(near me|nearby|around here|close by)$/, "").replace(/[.?!]+$/, "").trim(); }
   function quickNearbyKind(q) { const t = nearbyQueryText(q); return NEARBY_KINDS.find((k) => k.re.test(t)) || null; }
@@ -106226,31 +105896,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   const nearbyLayer = L.layerGroup().addTo(map);
   function showNearbyOnMap(places, origin) {
     nearbyLayer.clearLayers();
-    places.forEach((pl, i) => {
-      const marker = L.marker([pl.lat, pl.lng], {
-        icon: L.divIcon({ className: "nearby-pin-wrap", html: '<span class="nearby-pin">' + (i + 1) + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] })
-      }).addTo(nearbyLayer);
-      // Hovering a pin says the place's name and how far away it
-      // is. (The markers used to be interactive:false, so they
-      // never received a mouseover at all -- the H3 hex tooltip
-      // underneath showed instead.)
-      marker.bindTooltip(escapeHtml(pl.name) + " \u00b7 " + fmtNearbyKm(pl.km), { direction: "top", offset: [0, -14], opacity: 0.95 });
-    });
-    // Centre the map on the user's position with all the pins
-    // visible, instead of fitting the pins' bounding box (which
-    // centres on the pins, not on the user). Bounds symmetric
-    // around the origin that contain every pin do both.
-    try {
-      let maxLat = 0, maxLng = 0;
-      places.forEach((pl) => {
-        maxLat = Math.max(maxLat, Math.abs(pl.lat - origin.lat));
-        maxLng = Math.max(maxLng, Math.abs(pl.lng - origin.lng));
-      });
-      map.fitBounds(L.latLngBounds(
-        [origin.lat - maxLat, origin.lng - maxLng],
-        [origin.lat + maxLat, origin.lng + maxLng]
-      ), { padding: [60, 60], maxZoom: 16 });
-    } catch (e) {}
+    places.forEach((pl, i) => L.marker([pl.lat, pl.lng], { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "nearby-pin-wrap", html: '<span class="nearby-pin">' + (i + 1) + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(nearbyLayer));
+    try { map.fitBounds(L.latLngBounds(places.map((pl) => [pl.lat, pl.lng]).concat([[origin.lat, origin.lng]])), { padding: [60, 60], maxZoom: 16 }); } catch (e) {}
   }
   function fmtNearbyKm(km) { return km < 1 ? Math.round(km * 1000) + " m" : km < 10 ? km.toFixed(1) + " km" : Math.round(km) + " km"; }
   let nearbySeq = 0;
@@ -108292,46 +107940,29 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     return ids;
   }
 
-  // V671: can this folder be dragged into another folder? Regular,
-  // trip and itinerary folders can (V704: itineraries joined them --
-  // any folder that can contain content gets a drag handle). Geo
-  // (auto) folders are location-based, not containers; an
-  // itinerary's day subfolders are managed by the itinerary, so
-  // they stay put.
+  // V671: can this folder be dragged into another folder? Regular and
+  // trip folders can. Geo (auto) folders are location-based, not
+  // containers; itineraries and their day subfolders are managed by
+  // the itinerary, so they stay put.
   function isFolderMovable(folder) {
     if (!folder) return false;
     if (geoFolderName(folder)) return false;
+    if (folder.isItinerary) return false;
     if (folder.parentFolderId && waypointFolders.some((f) => f.id === folder.parentFolderId && f.isItinerary)) return false;
     return true;
   }
   // V671: is `target` a valid parent for the folder with id `folderId`?
   // Not itself, not one of its own descendants (that would be a cycle),
-  // not a geo folder, not one of an itinerary's days. (V704: an
-  // itinerary itself IS a valid parent -- any folder type can go
-  // into any other folder type.)
+  // not a geo folder, not an itinerary or one of its days.
   function isValidFolderDropTarget(folderId, target) {
     if (!target || target.id === folderId) return false;
     if (geoFolderName(target)) return false;
+    if (target.isItinerary) return false;
     if (target.parentFolderId && waypointFolders.some((f) => f.id === target.parentFolderId && f.isItinerary)) return false;
     let cur = target;
     while (cur) {
       if (cur.id === folderId) return false;
       cur = cur.parentFolderId ? waypointFolders.find((f) => f.id === cur.parentFolderId) : null;
-    }
-    return true;
-  }
-
-  // Generic cycle check for folder nesting (Route, Measure, Link
-  // folders): a folder can go into `target` unless the target is
-  // itself or one of its own descendants (that would be a cycle).
-  // `folders` is the tab's folder array (rideFolders,
-  // measurementFolders, connectFolders). V707.
-  function isValidNestTarget(folderId, target, folders) {
-    if (!target || target.id === folderId) return false;
-    let cur = target;
-    while (cur) {
-      if (cur.id === folderId) return false;
-      cur = cur.parentFolderId ? folders.find((f) => f.id === cur.parentFolderId) : null;
     }
     return true;
   }
@@ -108649,8 +108280,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           // never offer it as a drop target.
           const folderHeader = under ? under.closest(".folder-accordion-header:not([data-mirror])") : null;
           // An invalid target (a folder's own header, one of its descendants,
-          // a geo folder, one of an itinerary's days) never highlights and
-          // never accepts.
+          // a geo folder, an itinerary) never highlights and never accepts.
           const validHeader = folderHeader && (!config.isValidDropTarget || config.isValidDropTarget(folderHeader, itemId)) ? folderHeader : null;
           if (currentDropTarget && currentDropTarget !== validHeader) currentDropTarget.classList.remove("drop-target-hover");
           if (validHeader) validHeader.classList.add("drop-target-hover");
@@ -110220,7 +109850,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         }
       }
     }
-    if (lastErr && lastErr.status && lastErr.status !== 429 && lastErr.status !== 503) throw lastErr; // a bad key (400) or a blocked request says so, instead of "temporarily unavailable"
+    if (lastErr && lastErr.status && lastErr.status !== 429 && lastErr.status !== 503 && opts && opts.json) throw lastErr;
     if (lastErr && lastErr.status === 429 && /quota|exhaust|billing|limit: 0/i.test(lastErr.message || "")) throw new Error("Gemini's free allowance is used up for now");
     throw new Error("The AI service is temporarily unavailable. Please try again in a few minutes.");
   }
@@ -112554,7 +112184,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     el("selfTestRunBtn").textContent = "Run again";
   }
   /* ---------- Interface style (Settings > Appearance) ----------
-     WayPointify (the original design), Apple (iOS) or Grey UI (stainless steel). The
+     WayPointify (the original design), Apple (iOS) or Grey UI (brushed steel). The
      choice is kept on this device only (localStorage, read by the page's
      first script so it's applied before anything is drawn). */
   // The native (App Store) build: window.Capacitor exists only inside the
@@ -112570,9 +112200,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const root = document.documentElement;
     root.classList.remove("ui-apple", "ui-google");
     if (style === "apple" || style === "google") root.classList.add("ui-" + style);
-    if (style === "google" && !document.getElementById("greyUiFont")) {
-      const lf = document.createElement("link"); lf.id = "greyUiFont"; lf.rel = "stylesheet";
-      lf.href = "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap"; document.head.appendChild(lf);
+    if (style === "google" && !document.getElementById("robotoFont")) {
+      const lf = document.createElement("link"); lf.id = "robotoFont"; lf.rel = "stylesheet";
+      lf.href = "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"; document.head.appendChild(lf);
     }
     try { localStorage.setItem("mapapp:uiStyle", style); } catch (e) {}
     document.querySelectorAll("#uiStyleRow [data-ui-style]").forEach((b) => b.classList.toggle("active", b.dataset.uiStyle === style));
@@ -113068,7 +112698,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         '<button type="button" class="folder-accordion-action" data-action="folder-toggle-visibility" data-id="' + folder.id + '" title="' + (folder.hidden ? "Show on map" : "Hide from map") + '">' + icon(folder.hidden ? "eyeOff" : "eye", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="folder-share" data-id="' + folder.id + '" title="Share this folder by email">' + icon("share", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="folder-rename" data-id="' + folder.id + '" title="Edit folder">' + icon("edit", 14) + "</button>" +
-        '<button type="button" class="folder-header-grip" aria-label="Drag ' + escapeHtml(folder.name) + ' into a folder" title="Drag into a folder">' + icon("gripDots", 20) + "</button>" +
       "</div>" +
       '<div class="folder-accordion-body">' + bodyHtml +
       "</div>" +
@@ -113233,7 +112862,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         '<button type="button" class="folder-accordion-action" data-action="folder-toggle-visibility" data-id="' + folder.id + '" title="' + (folder.hidden ? "Show on map" : "Hide from map") + '">' + icon(folder.hidden ? "eyeOff" : "eye", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="folder-share" data-id="' + folder.id + '" title="Share this folder by email">' + icon("share", 14) + "</button>" +
         '<button type="button" class="folder-accordion-action" data-action="folder-rename" data-id="' + folder.id + '" title="Edit folder">' + icon("edit", 14) + "</button>" +
-        '<button type="button" class="folder-header-grip" aria-label="Drag ' + escapeHtml(folder.name) + ' into a folder" title="Drag into a folder">' + icon("gripDots", 20) + "</button>" +
       "</div>" +
       '<div class="folder-accordion-body">' + bodyHtml +
       "</div>" +
@@ -113338,9 +112966,8 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     // V671: drag a folder into another folder. The grip on a folder's
     // header starts the drag; dropping on another folder's header nests
     // it there. Invalid targets (itself, its own descendants, geo
-    // folders and itinerary days) never highlight, and the drop is
-    // refused again on arrival as a backstop. (V704: itineraries are
-    // movable and valid targets too.)
+    // folders, itineraries and their days) never highlight, and the
+    // drop is refused again on arrival as a backstop.
     setupDragToFolder(panelList, {
       itemSelector: ".folder-accordion",
       handleSelector: ".folder-header-grip",
