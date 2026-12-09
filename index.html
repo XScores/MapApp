@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <script>
+/* V764: block iOS page pinch-zoom (gesturestart) now that the viewport
+   meta no longer carries maximum-scale=1. The map's own two-finger
+   handling is untouched -- this only stops the browser zooming the
+   whole page on a pinch. */
+document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
 /* Startup safety net, part 1 -- runs before anything else on the page, so
    even a start that dies while the page is still loading is counted. iOS
    ends a web page that runs out of memory and reloads it; if the previous
@@ -84975,7 +84980,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "763";
+  const APP_VERSION = "764";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -86831,7 +86836,13 @@ return maplibregl$1;
     var lastH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     var timer = null;
     function refreshMapSize() {
-      try { map.invalidateSize(); } catch (e) {}
+      try {
+        map.invalidateSize();
+        // V764: re-set the view so Leaflet re-renders tiles even when
+        // it believes the container size did not change.
+        var c = map.getCenter(), z = map.getZoom();
+        map.setView(c, z, { animate: false });
+      } catch (e) {}
     }
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", function () {
@@ -86844,8 +86855,15 @@ return maplibregl$1;
       });
     }
     window.addEventListener("orientationchange", function () { setTimeout(refreshMapSize, 250); });
+    // V764: the window resize event fires when the layout viewport
+    // itself changes (toolbar hiding/showing), which visualViewport
+    // alone does not always report.
+    window.addEventListener("resize", function () { setTimeout(refreshMapSize, 80); });
     setTimeout(refreshMapSize, 600);
     setTimeout(refreshMapSize, 1600);
+    // V764: late re-measure -- the viewport can settle after 1600ms
+    // on a real phone (toolbar hiding once the user first scrolls).
+    setTimeout(refreshMapSize, 3000);
   })();
 
   /* ================================================================ */
