@@ -1145,7 +1145,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* Map scale bar -- same pill styling as the coordinates HUD. Positioned by
      layoutMapScale(): centered in the gap between the coordinates and the zoom
      control when there's room, otherwise just above the coordinates. */
-  .map-scale{position:absolute; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); left:16px; z-index:10; background:rgba(15,23,42,.9); border:1px solid var(--border);
+  .map-scale{position:absolute; bottom:10px; left:16px; z-index:10; background:rgba(15,23,42,.9); border:1px solid var(--border);
     border-radius:10px; padding:0 10px; height:34px; box-sizing:border-box; display:flex; align-items:center; gap:8px;
     user-select:none; pointer-events:none; visibility:hidden;}
   .map-scale.ready{visibility:visible;}
@@ -1167,7 +1167,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .map-vector-base{position:absolute; inset:0; z-index:100; pointer-events:none;}
   .map-rot-wrap{position:absolute; left:50%; top:50%; width:0; height:0; z-index:400;}
   .map-rot-shift{position:absolute; width:0; height:0;}
-  .map-compass{position:absolute; bottom:calc(5px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); z-index:11; width:44px; height:44px; border-radius:50%;
+  .map-compass{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); z-index:11; width:44px; height:44px; border-radius:50%;
     background:rgba(15,23,42,.92); border:1px solid var(--border); padding:0; display:flex; align-items:center; justify-content:center;
     cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35);}
   .leaflet-bottom{bottom:calc(60px + env(safe-area-inset-bottom, 0px));}
@@ -1469,7 +1469,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     background:rgba(15,23,42,.88); border:2px solid #60a5fa; color:#fff; font:600 14px/1 system-ui, sans-serif;}
   .paper-map-coverage{font-size:11px; color:var(--text-mute); margin-left:4px;}
   .paper-map-coverage.low{color:var(--amber-light);}
-  .map-scale.stacked{bottom:calc(50px + env(safe-area-inset-bottom, 0px));}
+  .map-scale.stacked{bottom:50px;}
   .map-scale-bar{height:7px; box-sizing:border-box; border:2px solid #cbd5e1; border-top:none; flex-shrink:0;}
   .map-scale-label{font-size:12px; color:#cbd5e1; white-space:nowrap;}
 
@@ -2750,7 +2750,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     opacity:.9; animation:wp-pulse 1.6s ease-out infinite;}
   @keyframes wp-drop{0%{transform:translateY(-14px); opacity:0;} 100%{transform:translateY(0); opacity:1;}}
   @keyframes wp-pulse{0%{transform:scale(.5); opacity:.9;} 100%{transform:scale(2.4); opacity:0;}}
-  .zoom-slider-control{position:absolute; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:22; background:rgba(15,23,42,.9);
+  .zoom-slider-control{position:absolute; right:10px; bottom:10px; z-index:22; background:rgba(15,23,42,.9);
     border-radius:10px; padding:0 4px; height:34px; box-sizing:border-box; display:flex; align-items:center; gap:2px;
     box-shadow:0 1px 5px rgba(0,0,0,.4); border:1px solid rgba(148,163,184,.25);}
   .zoom-unified-btn{flex-shrink:0; width:30px; height:30px; border-radius:7px; background:none; border:none;
@@ -84980,7 +84980,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "765";
+  const APP_VERSION = "766";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
