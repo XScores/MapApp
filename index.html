@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <script>
 /* Startup safety net, part 1 -- runs before anything else on the page, so
    even a start that dies while the page is still loading is counted. iOS
@@ -44,6 +42,8 @@
   });
 })();
 </script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>WayPointify</title>
 <meta name="description" content="Drop pins, save waypoints, and log coordinates on an interactive map." />
 <!-- These control how the app launches when added to the home screen —
@@ -738,8 +738,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   *{box-sizing:border-box;}
   html,body,#app{height:100%; margin:0;}
-  html{background:var(--bg);}
-  #app{height:100dvh;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg); color:var(--text); overflow:hidden;
@@ -758,7 +756,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
      shrinking outright, globally, for every icon in the app at once. */
   svg.icon{flex-shrink:0;}
 
-  #map{position:fixed; top:0; left:0; right:0; bottom:-60px; z-index:0; background:var(--surface);}
+  #map{position:absolute; inset:0; z-index:0; background:var(--surface);}
   #map::before{content:""; position:absolute; inset:0; pointer-events:none; z-index:750;
     background:
       linear-gradient(to right, rgba(0,0,0,.25), transparent 80px),
@@ -1140,12 +1138,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* Map scale bar -- same pill styling as the coordinates HUD. Positioned by
      layoutMapScale(): centered in the gap between the coordinates and the zoom
      control when there's room, otherwise just above the coordinates. */
-  .map-scale{position:absolute; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); left:16px; z-index:10; background:rgba(15,23,42,.9); border:1px solid var(--border);
+  .map-scale{position:absolute; bottom:10px; left:16px; z-index:10; background:rgba(15,23,42,.9); border:1px solid var(--border);
     border-radius:10px; padding:0 10px; height:34px; box-sizing:border-box; display:flex; align-items:center; gap:8px;
     user-select:none; pointer-events:none; visibility:hidden;}
   .map-scale.ready{visibility:visible;}
   /* Safe mode indicator, centred in the footer between the scale bar and the zoom control. */
-  .safe-mode-pill{position:absolute; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); z-index:23; height:34px; box-sizing:border-box;
+  .safe-mode-pill{position:absolute; bottom:10px; left:50%; transform:translateX(-50%); z-index:23; height:34px; box-sizing:border-box;
     display:inline-flex; align-items:center; gap:6px; padding:0 12px; border-radius:10px; border:1px solid rgba(245,158,11,.75);
     background:rgba(69,40,6,.92); color:#fcd34d; font:600 12.5px/1 system-ui, -apple-system, sans-serif; white-space:nowrap; cursor:pointer;
     box-shadow:0 1px 5px rgba(0,0,0,.4);}
@@ -1162,10 +1160,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .map-vector-base{position:absolute; inset:0; z-index:100; pointer-events:none;}
   .map-rot-wrap{position:absolute; left:50%; top:50%; width:0; height:0; z-index:400;}
   .map-rot-shift{position:absolute; width:0; height:0;}
-  .map-compass{position:absolute; bottom:calc(5px + env(safe-area-inset-bottom, 0px)); left:50%; transform:translateX(-50%); z-index:11; width:44px; height:44px; border-radius:50%;
+  .map-compass{position:absolute; bottom:5px; left:50%; transform:translateX(-50%); z-index:11; width:44px; height:44px; border-radius:50%;
     background:rgba(15,23,42,.92); border:1px solid var(--border); padding:0; display:flex; align-items:center; justify-content:center;
     cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.35);}
-  .leaflet-bottom{bottom:calc(60px + env(safe-area-inset-bottom, 0px));}
   .map-compass.hidden{display:none;}
   .pdf-send-row{margin-top:8px;}
   .pdf-send-btn{display:inline-flex; align-items:center; justify-content:center; gap:8px;}
@@ -1464,7 +1461,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     background:rgba(15,23,42,.88); border:2px solid #60a5fa; color:#fff; font:600 14px/1 system-ui, sans-serif;}
   .paper-map-coverage{font-size:11px; color:var(--text-mute); margin-left:4px;}
   .paper-map-coverage.low{color:var(--amber-light);}
-  .map-scale.stacked{bottom:calc(50px + env(safe-area-inset-bottom, 0px));}
+  .map-scale.stacked{bottom:50px;}
   .map-scale-bar{height:7px; box-sizing:border-box; border:2px solid #cbd5e1; border-top:none; flex-shrink:0;}
   .map-scale-label{font-size:12px; color:#cbd5e1; white-space:nowrap;}
 
@@ -2701,11 +2698,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tile-download-progress-bar-fill{height:100%; background:#7c3aed; border-radius:4px; transition:width .2s;}
   .tile-download-percent{font-size:12px; font-weight:700; color:var(--text-mute); flex-shrink:0; width:36px; text-align:right;}
   .tile-download-stats-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-mute); margin-bottom:10px;}
-  .dropbox-sync-progress-row{display:flex; align-items:center; gap:10px; margin:10px 0 6px;}
-  .dropbox-sync-progress-bar-track{flex:1; height:8px; border-radius:4px; background:var(--surface-2); overflow:hidden;}
-  .dropbox-sync-progress-bar-fill{height:100%; background:#22d3ee; border-radius:4px; transition:width .2s;}
-  .dropbox-sync-percent{font-size:12px; font-weight:700; color:var(--text-mute); flex-shrink:0; width:36px; text-align:right;}
-  .dropbox-sync-stats-row{display:flex; justify-content:space-between; font-size:12px; color:var(--text-mute); margin-bottom:4px;}
   .directions-mode-row{display:flex; gap:8px; margin-bottom:16px;}
   .directions-mode-btn{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px;
     border-radius:10px; border:1.5px solid var(--field-border); background:none; color:var(--text-dim); font-size:12px; cursor:pointer;}
@@ -2745,7 +2737,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     opacity:.9; animation:wp-pulse 1.6s ease-out infinite;}
   @keyframes wp-drop{0%{transform:translateY(-14px); opacity:0;} 100%{transform:translateY(0); opacity:1;}}
   @keyframes wp-pulse{0%{transform:scale(.5); opacity:.9;} 100%{transform:scale(2.4); opacity:0;}}
-  .zoom-slider-control{position:absolute; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:22; background:rgba(15,23,42,.9);
+  .zoom-slider-control{position:absolute; right:10px; bottom:10px; z-index:22; background:rgba(15,23,42,.9);
     border-radius:10px; padding:0 4px; height:34px; box-sizing:border-box; display:flex; align-items:center; gap:2px;
     box-shadow:0 1px 5px rgba(0,0,0,.4); border:1px solid rgba(148,163,184,.25);}
   .zoom-unified-btn{flex-shrink:0; width:30px; height:30px; border-radius:7px; background:none; border:none;
@@ -3773,7 +3765,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="layers-section">
           <p class="layers-section-title">Map orientation</p>
           <div class="folder-picker-list" id="mapOrientationList">
-            <div class="folder-picker-row" data-orientation="north" role="radio"><span class="icon" data-icon="navigation" data-icon-size="15"></span><span>North up<span class="paper-wiz-row-sub">North stays at the top. Twist with two fingers to turn the map (on a computer, hold Option and drag sideways); tap the compass to point north again.</span></span><span class="story-format-checkbox"></span></div>
+            <div class="folder-picker-row" data-orientation="north" role="radio"><span class="icon" data-icon="navigation" data-icon-size="15"></span><span>North up<span class="paper-wiz-row-sub">The map stays fixed with north at the top</span></span><span class="story-format-checkbox"></span></div>
+            <div class="folder-picker-row" data-orientation="free" role="radio"><span class="icon" data-icon="sync" data-icon-size="15"></span><span>Rotate with two fingers<span class="paper-wiz-row-sub">Twist with two fingers to turn the map. Tap the compass to point north.</span></span><span class="story-format-checkbox"></span></div>
             <div class="folder-picker-row" data-orientation="travel" role="radio"><span class="icon" data-icon="directions" data-icon-size="15"></span><span>Direction of travel<span class="paper-wiz-row-sub">The way you're moving stays at the top. Twisting or tapping the compass pauses it; tap the compass to resume.</span></span><span class="story-format-checkbox"></span></div>
           </div>
         </div>
@@ -3803,6 +3796,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <input type="range" id="locationMarkerSizeSlider" class="field-input" min="12" max="80" step="1" />
           </div>
         </div>
+        <div class="layers-section">
+          <p class="layers-section-title">Admin</p>
+          <label class="layers-option"><input type="checkbox" id="adminModeToggle" /><span class="swatch" style="background:#f59e0b"></span><span>Admin: curate region names</span></label>
+          <p class="layers-hint">Shows the ~418km anchor-region grid (red) only while this is on, so you can click a hex to rename it.</p>
+          <p class="layers-hint" id="curatedCountHint">0 of 842 regions curated</p>
+          <div class="home-actions" id="anchorAdminActions" style="display:none;">
+            <button class="home-action-btn" id="exportAnchorsBtn">Export names</button>
+            <button class="home-action-btn" id="importAnchorsBtn">Import names</button>
+          </div>
+          <input type="file" id="importAnchorsFile" accept="application/json" style="display:none;" />
+        </div>
+
         <div class="layers-section">
           <p class="layers-section-title">Thunderforest API key</p>
           <div id="thunderforestKeyPrompt">
@@ -3846,22 +3851,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <span>Gemini key saved</span>
             <button id="geminiKeyForgetBtn">Remove</button>
           </div>
-        </div>
-
-        <div class="layers-section">
-          <p class="layers-section-title">Google Places API</p>
-          <div id="placesKeyPrompt">
-            <p class="layers-hint">Points of interest (Gas Stations, Charging, &hellip;) search Google Places, which returns real places with accurate locations. Get a free key in <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (enable the Places API (New) first, then Credentials &rarr; Create credentials &rarr; API key). Google includes 5,000 free Nearby Search requests a month.</p>
-            <div class="owm-key-row">
-              <input id="placesKeyInput" type="text" placeholder="Paste API key&hellip;" autocomplete="off" />
-              <button id="placesKeySaveBtn">Save</button>
-            </div>
-          </div>
-          <div id="placesKeySaved" class="owm-key-saved" style="display:none;">
-            <span>Google Places key saved</span>
-            <button id="placesKeyForgetBtn">Remove</button>
-          </div>
-          <p class="layers-hint" id="placesQuotaStatus" style="display:none;"></p>
         </div>
 
         <div class="layers-section">
@@ -3929,7 +3918,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
           <div class="dropbox-sync-block">
             <p class="layers-section-title" style="margin-top:14px;">Dropbox sync</p>
-            <p class="layers-hint" id="dropboxHintText">Sync waypoints, routes, and measurements between devices through your Dropbox, the way Joplin does — the app keeps its own folder in your Dropbox and every device reads and writes the same files. Needs a Dropbox app key (free): create an app at <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">dropbox.com/developers/apps</a> (Scoped access, App folder), then paste its app key here. The key is public, not a secret.</p>
+            <p class="layers-hint">Sync waypoints, routes, and measurements between devices through your Dropbox, the way Joplin does — the app keeps its own folder in your Dropbox and every device reads and writes the same files. Needs a Dropbox app key (free): create an app at <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">dropbox.com/developers/apps</a> (Scoped access, App folder), then paste its app key here. The key is public, not a secret.</p>
             <label class="field-label" style="margin-top:8px;">Dropbox app key</label>
             <input type="text" id="dropboxAppKeyInput" class="field-input" placeholder="e.g. abcdef123456789" autocomplete="off" />
             <p class="layers-hint" id="dropboxAccountText" style="margin-top:6px;"></p>
@@ -3941,14 +3930,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
               <button class="home-action-btn" id="dropboxSyncBtn">Sync</button>
               <button class="home-action-btn danger" id="dropboxForcePushBtn">Push (overwrite)</button>
               <button class="home-action-btn danger" id="dropboxForcePullBtn">Pull (overwrite)</button>
-            </div>
-            <div class="dropbox-sync-progress-row" id="dropboxSyncProgressRow" style="display:none;">
-              <div class="dropbox-sync-progress-bar-track"><div class="dropbox-sync-progress-bar-fill" id="dropboxSyncProgressFill" style="width:0%;"></div></div>
-              <span class="dropbox-sync-percent" id="dropboxSyncPercent">0%</span>
-            </div>
-            <div class="dropbox-sync-stats-row" id="dropboxSyncStatsRow" style="display:none;">
-              <span id="dropboxSyncCountText">0 of 0</span>
-              <span id="dropboxSyncPhaseText"></span>
             </div>
             <p class="layers-hint" id="dropboxStatusText" style="margin-top:6px;"></p>
           </div>
@@ -4852,19 +4833,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button type="button" class="search-pick-btn" id="searchPickSaveBtn"><span class="icon"></span><span><b>Save as a waypoint</b><small>Opens the waypoint form, filled in</small></span></button>
         <button type="button" class="search-pick-btn" id="searchPickRouteBtn"><span class="icon"></span><span><b>Directions</b><small>Route there from where you are</small></span></button>
         <button type="button" class="search-pick-btn primary" id="searchPickBothBtn"><span class="icon"></span><span><b>Save and get directions</b><small>Saves it now, then routes there</small></span></button>
-      </div>
-    </div>
-  </div>
-  <!-- service paused modal (reusable) -->
-  <div class="modal-overlay hidden" id="servicePausedOverlay">
-    <div class="modal-card" style="max-width:420px;">
-      <div class="modal-header">
-        <h2 id="servicePausedTitle">Service paused</h2>
-        <button class="icon-btn" id="servicePausedCloseBtn" data-icon="x"></button>
-      </div>
-      <p class="modal-coords" id="servicePausedBody" style="margin-bottom:16px;"></p>
-      <div class="btn-row">
-        <button class="btn btn-secondary" id="servicePausedOkBtn">Got it</button>
       </div>
     </div>
   </div>
@@ -84975,7 +84943,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "762";
+  const APP_VERSION = "745";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -84994,7 +84962,7 @@ return maplibregl$1;
   // available, so this still degrades gracefully rather than failing outright.
   const dataStore = createMainStore();
 
-  const DEFAULT_SETTINGS = { baseLayer: "street", mapOrientation: "north", weather: { precip: false, clouds: false, temp: false }, owmApiKey: "", geminiApiKey: "", thunderforestApiKey: "", googlePlacesApiKey: "", home: null, showCoords: false, hexGrid: false, precisionHexRes: 0, precisionHexMaxZoomOnly: false, res1Hex: false, res1ShowH3Index: true, res1ShowWords: false, anchorOverrides: {}, iconQuickPickOrder: null, favoriteIcons: [], customWaypointIcons: [], keepScreenAwake: false, ttsProvider: "gemini", ttsVoiceStyle: "narrator", ttsVoiceName: "Kore", ttsSpeed: 1, units: { temperature: "c", distance: "km", smallDistance: "metric", speed: "kmh" }, customLocationMarker: { images: [], activeId: null, size: 22, favoriteIds: [] }, connect: { myDeviceId: null, myDisplayName: "", firebaseConfig: null, shareLocation: true, lastPublishedAt: null },
+  const DEFAULT_SETTINGS = { baseLayer: "street", mapOrientation: "north", weather: { precip: false, clouds: false, temp: false }, owmApiKey: "", geminiApiKey: "", thunderforestApiKey: "", home: null, showCoords: false, hexGrid: false, precisionHexRes: 0, precisionHexMaxZoomOnly: false, res1Hex: false, res1ShowH3Index: true, res1ShowWords: false, anchorOverrides: {}, iconQuickPickOrder: null, favoriteIcons: [], customWaypointIcons: [], keepScreenAwake: false, ttsProvider: "gemini", ttsVoiceStyle: "narrator", ttsVoiceName: "Kore", ttsSpeed: 1, units: { temperature: "c", distance: "km", smallDistance: "metric", speed: "kmh" }, customLocationMarker: { images: [], activeId: null, size: 22, favoriteIds: [] }, connect: { myDeviceId: null, myDisplayName: "", firebaseConfig: null, shareLocation: true, lastPublishedAt: null },
     tripPlanDefaults: { contact1Name: "", contact1Phone: "", contact2Name: "", contact2Phone: "", vehicleDescription: "", overdueContact: "", medicalNotes: "" } };
 
   // Gemini's dedicated text-to-speech model -- same generateContent REST
@@ -85873,6 +85841,12 @@ return maplibregl$1;
   const res1HexToggle = el("res1HexToggle");
   const res1ShowIndexToggle = el("res1ShowIndexToggle");
   const res1ShowWordToggle = el("res1ShowWordToggle");
+  const adminModeToggle = el("adminModeToggle");
+  const curatedCountHint = el("curatedCountHint");
+  const anchorAdminActions = el("anchorAdminActions");
+  const exportAnchorsBtn = el("exportAnchorsBtn");
+  const importAnchorsBtn = el("importAnchorsBtn");
+  const importAnchorsFile = el("importAnchorsFile");
   const exportBackupBtn = el("exportBackupBtn");
   const importBackupBtn = el("importBackupBtn");
   const importBackupFile = el("importBackupFile");
@@ -85929,11 +85903,6 @@ return maplibregl$1;
   const geminiKeySaveBtn = el("geminiKeySaveBtn");
   const geminiKeySaved = el("geminiKeySaved");
   const geminiKeyForgetBtn = el("geminiKeyForgetBtn");
-  const placesKeyPrompt = el("placesKeyPrompt");
-  const placesKeyInput = el("placesKeyInput");
-  const placesKeySaveBtn = el("placesKeySaveBtn");
-  const placesKeySaved = el("placesKeySaved");
-  const placesKeyForgetBtn = el("placesKeyForgetBtn");
   const ttsUseGeminiToggle = el("ttsUseGeminiToggle");
   const ttsGeminiOptions = el("ttsGeminiOptions");
   const ttsVoiceStyleSelect = el("ttsVoiceStyleSelect");
@@ -86818,36 +86787,6 @@ return maplibregl$1;
     maxBoundsViscosity: 1.0
   }).setView([45.4215, -75.6972], 11);
 
-  // ---- Keep Leaflet's tiles filling the whole map container (V760) ----
-  // Leaflet measures the container at creation and on window resize
-  // only. On iOS the viewport can grow after load (browser chrome
-  // hiding, safe area applying) without a window resize event -- only
-  // the visual viewport fires -- so Leaflet's internal size stays
-  // ~40pt short and the tiles stop above the bottom, leaving a band
-  // of the container background (--surface: white in Light, grey in
-  // Grey). Re-measure whenever the viewport really changes, on
-  // rotation, and shortly after load once it has settled.
-  (function () {
-    var lastH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    var timer = null;
-    function refreshMapSize() {
-      try { map.invalidateSize(); } catch (e) {}
-    }
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", function () {
-        var h = window.visualViewport.height;
-        if (Math.abs(h - lastH) > 1) {
-          lastH = h;
-          clearTimeout(timer);
-          timer = setTimeout(refreshMapSize, 80);
-        }
-      });
-    }
-    window.addEventListener("orientationchange", function () { setTimeout(refreshMapSize, 250); });
-    setTimeout(refreshMapSize, 600);
-    setTimeout(refreshMapSize, 1600);
-  })();
-
   /* ================================================================ */
   /*  Map rotation -- MapApp's own implementation for Leaflet 1.9.4   */
   /*  (no third-party plugin).                                        */
@@ -87082,59 +87021,30 @@ return maplibregl$1;
     mapBearingAnim = requestAnimationFrame(step);
   }
 
-  // ---- Orientation modes: north up | travel (direction of travel up). Two-finger rotate always works (V749); on a computer trackpad, Option + sideways drag turns the map -- wheel scroll (V750) or pointer drag (V751). ----
+  // ---- Orientation modes: north up | free (two-finger rotate) | travel (direction of travel up) ----
   const mapCompassBtn = el("mapCompassBtn");
   let travelFollowPaused = false;   // a two-finger twist or a compass tap pauses direction-of-travel until the compass is tapped again
   let lastTravelHeading = null;
-  function mapOrientationMode() { return !bootGuard.safe && ["north", "travel"].includes(settings.mapOrientation) ? settings.mapOrientation : "north"; }
+  function mapOrientationMode() { return !bootGuard.safe && ["north", "free", "travel"].includes(settings.mapOrientation) ? settings.mapOrientation : "north"; }
   // Rotation is held at north while a paper map is being set up, since its sheets are drawn grid-north up.
   function mapRotationBlocked() {
     const hud = document.getElementById("paperWizHud"), modal = document.getElementById("paperMapModalOverlay");
     return (hud && !hud.classList.contains("hidden")) || (modal && !modal.classList.contains("hidden"));
   }
-  // The bearing the last chosen option wants (V749): north up wants 0,
-  // direction of travel wants the last heading while it is following.
-  function compassTargetBearing() {
-    if (mapOrientationMode() === "travel" && !travelFollowPaused && lastTravelHeading !== null) return lastTravelHeading;
-    return 0;
-  }
-  function compassBearingOff() {
-    const target = compassTargetBearing();
-    return Math.abs((((mapRot.bearing - target) % 360) + 540) % 360 - 180) >= 3;
-  }
   function updateMapCompass() {
     const mode = mapOrientationMode();
-    // The compass is always visible (V749): it is the toggle between
-    // North Up and Direction of Travel, and the way back when the map
-    // has been turned by hand.
-    mapCompassBtn.classList.toggle("hidden", mapRotationBlocked());
+    const show = mode === "travel" || (mode === "free" && mapRot.bearing !== 0);
+    mapCompassBtn.classList.toggle("hidden", !show || mapRotationBlocked());
     mapCompassBtn.classList.toggle("following", mode === "travel" && !travelFollowPaused);
     const needle = mapCompassBtn.querySelector(".map-compass-needle");
     if (needle) needle.style.transform = "rotate(" + (-mapRot.bearing) + "deg)";
-    mapCompassBtn.title = compassBearingOff()
-      ? "Snap back to " + (mode === "travel" && !travelFollowPaused ? "direction of travel" : "north")
-      : mode === "travel"
+    mapCompassBtn.title = mode === "travel"
       ? (travelFollowPaused ? "Follow direction of travel" : "Point north (pauses direction of travel)")
-      : "Follow direction of travel";
+      : "Point north";
     mapCompassBtn.setAttribute("aria-label", mapCompassBtn.title);
   }
   mapCompassBtn.addEventListener("click", () => {
-    const mode = mapOrientationMode();
-    if (compassBearingOff()) {
-      // The map was turned by hand (two fingers, phone or trackpad):
-      // snap back to the last chosen option (North Up or Direction
-      // of Travel) instead of switching it.
-      if (mode === "travel" && !travelFollowPaused && lastTravelHeading !== null) {
-        animateMapBearing(lastTravelHeading, { around: lastLivePosition || undefined });
-      } else {
-        animateMapBearing(0);
-      }
-      updateMapCompass();
-      return;
-    }
-    // Already at the option's bearing: toggle between North Up and
-    // Direction of Travel.
-    if (mode === "travel") {
+    if (mapOrientationMode() === "travel") {
       if (travelFollowPaused) {
         travelFollowPaused = false;
         if (lastTravelHeading !== null) animateMapBearing(lastTravelHeading, { around: lastLivePosition || undefined });
@@ -87147,23 +87057,19 @@ return maplibregl$1;
       updateMapCompass();
       return;
     }
-    settings.mapOrientation = "travel";
-    travelFollowPaused = false;
-    saveSettings();
-    syncMapOrientationUI();
-    applyMapOrientationMode();
+    animateMapBearing(0);
   });
   function applyMapOrientationMode() {
     const mode = mapOrientationMode();
     travelFollowPaused = false;
-    // Two-finger rotate always works (V749), so the custom two-finger
-    // handler does pinch, twist and pan in both modes; Leaflet's own
-    // pinch-zoom stays off so the two never fight.
-    map.touchZoom.disable();
+    // Leaflet's own pinch-zoom stays in charge when the map can't rotate;
+    // otherwise the two-finger handler below does pinch, twist and pan together.
     if (mode === "north") {
+      map.touchZoom.enable();
       if (mapRot.bearing) animateMapBearing(0);
-    } else if (mode === "travel" && lastTravelHeading !== null && !mapRotationBlocked()) {
-      animateMapBearing(lastTravelHeading, { around: lastLivePosition || undefined });
+    } else {
+      map.touchZoom.disable();
+      if (mode === "travel" && lastTravelHeading !== null && !mapRotationBlocked()) animateMapBearing(lastTravelHeading, { around: lastLivePosition || undefined });
     }
     updateMapCompass();
   }
@@ -87199,7 +87105,7 @@ return maplibregl$1;
   const containerEl = map.getContainer();
   const touchPoints = (e) => [map.mouseEventToContainerPoint(e.touches[0]), map.mouseEventToContainerPoint(e.touches[1])];
   containerEl.addEventListener("touchstart", (e) => {
-    if (!e.touches || e.touches.length !== 2 || map._animatingZoom) return;
+    if (mapOrientationMode() === "north" || !e.touches || e.touches.length !== 2 || map._animatingZoom) return;
     const [p1, p2] = touchPoints(e);
     if (mapBearingAnim) { cancelAnimationFrame(mapBearingAnim); mapBearingAnim = null; }
     twoFinger = {
@@ -87250,87 +87156,6 @@ return maplibregl$1;
   };
   document.addEventListener("touchend", endTwoFinger);
   document.addEventListener("touchcancel", endTwoFinger);
-  // ---- Trackpad rotate (V750): Chrome on a Mac trackpad never
-  // reports a two-finger twist (only Safari exposes rotation, via
-  // gesturechange), so on a computer the map turns by holding
-  // Option and dragging two fingers sideways. That arrives as wheel
-  // events with altKey set; the horizontal part turns the map, the
-  // same way the two-finger twist does on a phone. Capture phase, so
-  // it runs before Leaflet's scroll-wheel zoom and can stop it.
-  const TRACKPAD_ROTATE_DEG_PER_PX = 0.5;
-  document.addEventListener("wheel", (e) => {
-    if (!e.altKey || e.ctrlKey || e.metaKey) return;
-    if (!containerEl.contains(e.target)) return;
-    if (typeof globeActive !== "undefined" && globeActive) return;
-    if (mapRotationBlocked()) return;
-    if (!e.deltaX) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (mapOrientationMode() === "travel" && !travelFollowPaused) {
-      travelFollowPaused = true;
-      showToast("Direction of travel paused. Tap the compass to resume.");
-    }
-    setMapBearing(mapRot.bearing - e.deltaX * TRACKPAD_ROTATE_DEG_PER_PX, { live: true });
-  }, { passive: false, capture: true });
-  // ---- Option + pointer drag to rotate (V751) ----
-  // A trackpad "drag" is usually a pointer drag (one finger,
-  // click+drag), which Leaflet pans on -- no wheel event fires, so
-  // the wheel path above never sees it. Pointer/mouse drag is the
-  // universal input, so this covers it in every browser: hold
-  // Option and drag sideways on the map to turn it. The capture
-  // listeners stop Leaflet's drag-pan from starting; movement is
-  // tracked with pointermove only (listening to mousemove as well
-  // would turn the map twice per move).
-  let optionDragRotate = null; // { lastX } while an Option+drag rotate is in progress
-  function optionDragRotateShouldIntercept(e) {
-    if (!e.altKey || e.ctrlKey || e.metaKey) return false;
-    if (typeof globeActive !== "undefined" && globeActive) return false;
-    if (mapRotationBlocked()) return false;
-    if (!e.target || !containerEl.contains(e.target)) return false;
-    // Don't steal a press on a control (compass, zoom, HUD, panel).
-    if (e.target.closest && e.target.closest(".map-compass, .zoom-slider-control, .hud, .layers-panel, .leaflet-control, .leaflet-popup, button, input, select, textarea, a")) return false;
-    return true;
-  }
-  function optionDragRotateStart(e) {
-    if (optionDragRotate) return;
-    optionDragRotate = { lastX: e.clientX };
-    if (mapOrientationMode() === "travel" && !travelFollowPaused) {
-      travelFollowPaused = true;
-      showToast("Direction of travel paused. Tap the compass to resume.");
-    }
-  }
-  const optionDragRotateIntercept = (e) => {
-    if (!optionDragRotateShouldIntercept(e)) return;
-    optionDragRotateStart(e);
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  containerEl.addEventListener("pointerdown", optionDragRotateIntercept, { capture: true });
-  containerEl.addEventListener("mousedown", optionDragRotateIntercept, { capture: true });
-  document.addEventListener("pointermove", (e) => {
-    if (!optionDragRotate) return;
-    const dx = e.clientX - optionDragRotate.lastX;
-    optionDragRotate.lastX = e.clientX;
-    if (dx) setMapBearing(mapRot.bearing - dx * TRACKPAD_ROTATE_DEG_PER_PX, { live: true });
-  });
-  let optionDragRotateEndTime = 0; // the click after a rotate-drag is swallowed (see below)
-  const optionDragRotateEnd = () => {
-    if (optionDragRotate) optionDragRotateEndTime = Date.now();
-    optionDragRotate = null;
-  };
-  document.addEventListener("pointerup", optionDragRotateEnd);
-  document.addEventListener("pointercancel", optionDragRotateEnd);
-  document.addEventListener("mouseup", optionDragRotateEnd);
-  // A rotate-drag stops Leaflet's drag from starting (so the map does
-  // not pan), which also means Leaflet never learns a drag happened --
-  // so the click that follows the drag would otherwise open the
-  // waypoint form. Swallow that one click.
-  containerEl.addEventListener("click", (e) => {
-    if (Date.now() - optionDragRotateEndTime < 500) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, { capture: true });
   // Waypoint icons, labels and tooltips always stay upright on screen while
   // the map turns, on every map style. (The live position marker is the one
   // exception: it carries a heading arrow, so it turns with the map to keep
@@ -88262,16 +88087,6 @@ return maplibregl$1;
     geminiKeySaved.style.display = hasKey ? "flex" : "none";
     if (typeof renderAiProviders === "function" && el("aiProviderList")) try { renderAiProviders(); } catch (e) { /* the list isn't set up yet during start-up */ }
   }
-  function refreshPlacesKeyUi() {
-    const hasKey = !!settings.googlePlacesApiKey;
-    placesKeyPrompt.style.display = hasKey ? "none" : "block";
-    placesKeySaved.style.display = hasKey ? "flex" : "none";
-    const quotaEl = el("placesQuotaStatus");
-    if (quotaEl) {
-      quotaEl.style.display = hasKey ? "block" : "none";
-      if (hasKey) quotaEl.textContent = "Google Places requests this month (" + placesQuotaMonthLabel() + "): " + placesQuotaCount().toLocaleString() + " / " + PLACES_FREE_MONTHLY.toLocaleString() + ". It resets on " + placesQuotaResetDate() + ", and pauses automatically at the limit so the key is never billed.";
-    }
-  }
 
   const folderShareModalOverlay = el("folderShareModalOverlay");
   const folderShareModalTitle = el("folderShareModalTitle");
@@ -89044,7 +88859,6 @@ return maplibregl$1;
     layersViewOffline.classList.toggle("hidden", tab !== "offline");
     layersViewGrid.classList.toggle("hidden", tab !== "grid");
     layersViewSettings.classList.toggle("hidden", tab !== "settings");
-    if (tab === "settings") refreshPlacesKeyUi();
     if (tab === "offline") { refreshTileCacheSizeHint(); renderTileSetsList(); }
   }
   layersTabMainBtn.addEventListener("click", (e) => { e.stopPropagation(); switchLayersTab("main"); });
@@ -89261,21 +89075,6 @@ return maplibregl$1;
     settings.geminiApiKey = "";
     saveSettings();
     refreshGeminiUi();
-    showToast("API key removed");
-  });
-  placesKeySaveBtn.addEventListener("click", () => {
-    const key = placesKeyInput.value.trim();
-    if (!key) { showToast("Enter a valid API key first."); return; }
-    settings.googlePlacesApiKey = key;
-    saveSettings();
-    placesKeyInput.value = "";
-    refreshPlacesKeyUi();
-    showToast("Google Places key saved");
-  });
-  placesKeyForgetBtn.addEventListener("click", () => {
-    settings.googlePlacesApiKey = "";
-    saveSettings();
-    refreshPlacesKeyUi();
     showToast("API key removed");
   });
 
@@ -91610,7 +91409,7 @@ return maplibregl$1;
   }
   function toggleHexGrid(on) {
     if (on) {
-      if (!h3Ready) { showToast("Hex grid needs the H3 library, which hasn't finished loading."); adminMode = false; return; }
+      if (!h3Ready) { showToast("Hex grid needs the H3 library, which hasn't finished loading."); adminModeToggle.checked = false; adminMode = false; return; }
       if (!hexGridLayer) hexGridLayer = buildHexGridLayer();
       if (hexGridLayer) hexGridLayer.addTo(map);
     } else {
@@ -91928,10 +91727,10 @@ return maplibregl$1;
 
   let poiDiscoveryEnabled = false; // off by default -- nothing searches and no pins show until a POI toggle is flipped on
   let poiFetchDebounce = null;
-  let poiSearchGen = 0; // a newer Places search supersedes an older one, so a slow answer can never overwrite fresher results
-  let lastPoiCenter = null; // [lat, lng] of the last Places search, so a small pan does not cost another Places call
-  let lastPoiZoom = null;
-  let poiNoKeyToastShown = false; // the "add a key" hint shows at most once per session
+  let aiPoiSearchGen = 0; // a newer AI search supersedes an older one, so a slow answer can never overwrite fresher results
+  let lastAiPoiCenter = null; // [lat, lng] of the last AI search, so a small pan does not cost another AI call
+  let lastAiPoiZoom = null;
+  let aiPoiNoKeyToastShown = false; // the "add a key" hint shows at most once per session
   let poiCategoryEnabled = { campsite: false, gas: false, charging: false, restaurant: false, attraction: false, viewpointRest: false };
   let poiFocusHideWaypoints = false; // while a POI category jump is in focus, saved waypoint pins are hidden from the map (not the list) so the POI pins stand out
   let poiFocusKeepWaypointId = null; // the navigation destination's waypoint, if it is one -- its pin stays while the rest hide
@@ -91984,11 +91783,31 @@ return maplibregl$1;
       else if (!shouldShow && map.hasLayer(layer)) map.removeLayer(layer);
     });
   }
-  // Points of interest now come from Google Places Nearby Search
-  // (V746), not the AI. Places returns real businesses with
-  // accurate coordinates -- the AI invented or approximated them,
-  // so its pins landed where no such place exists. The returned
-  // places render as the category's pins.
+  // Points of interest now come from AI search (V719), not the
+  // flaky place servers. The AI is asked for real, currently
+  // operating places of the enabled categories near the map
+  // centre (web search, so it uses current facts, not memory),
+  // and the returned places render as the category's pins.
+  function buildAiPoiPrompt(categories, center, radiusKm) {
+    const descriptions = {
+      gas: "gas stations",
+      charging: "EV charging stations",
+      restaurant: "restaurants (including fast food and cafes)",
+      viewpointRest: "viewpoints and rest stops",
+      campsite: "campsites and campgrounds (including provincial, township and private campgrounds, and trailer parks)",
+      attraction: "attractions and sightseeing (including historic sites)"
+    };
+    const lines = categories.map((c) => "- " + descriptions[c] + ' (category "' + c + '")').join("\n");
+    return "You are a place finder. Find real, currently operating places near latitude " + center.lat.toFixed(4) +
+      ", longitude " + center.lng.toFixed(4) + ", within about " + radiusKm + " km.\n\n" +
+      "Categories to find (up to 8 real places per category):\n" + lines + "\n\n" +
+      'Your entire response must be ONLY the JSON array -- no other text, no explanation, no markdown, no code fences. Each item must have: "name" (the place\'s real name), "address" (the street address, e.g. "2681 Montreal Road" -- include it whenever you know it), "lat" (latitude as a number), ' +
+      '"lng" (longitude as a number), "category" (exactly one of: ' + categories.map((c) => '"' + c + '"').join(", ") + '), ' +
+      'and "type" (a short descriptor, e.g. "gas station", "EV charging", "restaurant", "campground"). ' +
+      "Only include places you can actually locate -- do not invent places or guess coordinates. " +
+      "If a category has no real places nearby, leave it out.\n\n" +
+      'Example: [{"name":"Petro-Canada","address":"2681 Montreal Road","lat":45.4231,"lng":-75.6982,"category":"gas","type":"gas station"}]';
+  }
   // A persistent message in the search results area (stays
   // visible until the next search), so the outcome of a POI
   // search is unmistakable -- a toast alone is too easy to miss.
@@ -91998,132 +91817,42 @@ return maplibregl$1;
     const resultsEl = el("searchResults");
     if (resultsEl) { resultsEl.innerHTML = '<div class="search-result-row search-result-message">' + escapeHtml(text) + "</div>"; resultsEl.classList.add("show"); }
   }
-  // Google Places types for each POI category (V746). Places API
-  // (New) has no "viewpoint" or "rest stop" type, so those fall
-  // back to tourist_attraction; campsites cover campgrounds and
-  // RV parks; attractions cover tourist attractions, historic
-  // landmarks and museums.
-  const POI_GOOGLE_TYPES = {
-    gas: ["gas_station"],
-    charging: ["electric_vehicle_charging_station"],
-    restaurant: ["restaurant", "fast_food_restaurant", "cafe"],
-    viewpointRest: ["tourist_attraction"],
-    campsite: ["campground", "rv_park"],
-    attraction: ["tourist_attraction", "historical_landmark", "museum"]
-  };
-  // One Places Nearby Search for a single category. Returns the
-  // places as {name, lat, lng, category, type}; an HTTP error (bad
-  // key, quota, network) rejects, so a failed category never
-  // blocks the others.
-  // Google Places free-tier guard (V748). Every Places request
-  // (Nearby Search from the POI toggles, Text Search from the search
-  // bar) counts against one 5,000/month budget, and the app pauses
-  // before it is exceeded, so the key never bills. The count is
-  // per device and per calendar month; it resets on the 1st. (The
-  // authoritative cap is a quota limit set in Google Cloud Console;
-  // this is the on-device guard that stops calls before they go out.)
-  const PLACES_FREE_MONTHLY = 5000;
-  const PLACES_QUOTA_KEY = "mapapp:placesQuota";
-  function placesQuotaState() {
-    let st = { month: "", count: 0, modalShown: false };
-    try { const raw = localStorage.getItem(PLACES_QUOTA_KEY); if (raw) st = JSON.parse(raw); } catch (e) {}
-    const now = new Date();
-    const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-    if (st.month !== month) st = { month: month, count: 0, modalShown: false };
-    return st;
+  // A short, safe reason for a failed AI call: the error
+  // message, capped, with anything that looks like a credential
+  // (key=..., a long token) blanked out.
+  function aiPoiErrorReason(e) {
+    let m = String((e && e.message) || "no answer");
+    m = m.replace(/(key|token|api[_-]?key)=[^\s&"']+/gi, "$1=\u2026");
+    m = m.replace(/\b[A-Za-z0-9_\-]{32,}\b/g, "\u2026");
+    return m.slice(0, 120);
   }
-  function placesQuotaSave(st) {
-    try { localStorage.setItem(PLACES_QUOTA_KEY, JSON.stringify(st)); } catch (e) {}
+
+  // Confirm each AI-found place against a real map lookup before
+  // pinning it (V745). The AI's coordinates are not trustworthy --
+  // it invents or approximates them (pins landed in residential
+  // streets with no gas station), so the AI is only trusted to name
+  // the place and its street address; the pin's coordinates come
+  // from Nominatim (via ccGeocode), bounded to the map on screen.
+  // A place the lookup cannot find is dropped, never pinned at a
+  // guessed spot. Sequential awaits pace the lookups (~1/sec).
+  async function verifyAiPoiResults(results, gen) {
+    const bounds = map.getBounds();
+    const box = [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()];
+    const candidates = results.filter((r) => r && typeof r.name === "string" && r.name && POI_LAYER_BY_CATEGORY[r.category]).slice(0, 12);
+    const verified = [];
+    for (const r of candidates) {
+      if (gen !== aiPoiSearchGen) return []; // a newer search superseded this one
+      const q = r.name + ((typeof r.address === "string" && r.address) ? ", " + r.address : "");
+      let g = null;
+      try { g = await ccGeocode(q, box); } catch (e) { g = null; }
+      if (!g || !isFinite(g.lat) || !isFinite(g.lng)) continue;
+      verified.push({ name: r.name, lat: g.lat, lng: g.lng, category: r.category, type: r.type });
+    }
+    return verified;
   }
-  function placesQuotaCount() { return placesQuotaState().count; }
-  function placesQuotaPaused() { return placesQuotaState().count >= PLACES_FREE_MONTHLY; }
-  // Take one request from the monthly budget. Returns true when a
-  // call may be made (and counts it), false when the budget is used
-  // up. Synchronous, so parallel calls each take their own slot.
-  function placesQuotaTake() {
-    const st = placesQuotaState();
-    if (st.count >= PLACES_FREE_MONTHLY) return false;
-    st.count++;
-    placesQuotaSave(st);
-    return true;
-  }
-  function placesQuotaResetDate() {
-    const now = new Date();
-    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    return next.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-  }
-  function placesQuotaMonthLabel() {
-    const now = new Date();
-    return now.toLocaleDateString(undefined, { year: "numeric", month: "long" });
-  }
-  // The quota error, so callers can tell a paused quota apart from a
-  // network or server failure.
-  function placesQuotaError() {
-    return Object.assign(new Error("free monthly limit reached (resets " + placesQuotaResetDate() + ")"), { quotaExceeded: true });
-  }
-  // Pop-up explaining that a service is paused (V748). Generic:
-  // title + HTML body, so any service can use it.
-  const servicePausedOverlay = el("servicePausedOverlay");
-  function showServicePausedModal(title, bodyHtml) {
-    el("servicePausedTitle").textContent = title;
-    el("servicePausedBody").innerHTML = bodyHtml;
-    servicePausedOverlay.classList.remove("hidden");
-  }
-  function closeServicePausedModal() { servicePausedOverlay.classList.add("hidden"); }
-  el("servicePausedCloseBtn").addEventListener("click", closeServicePausedModal);
-  el("servicePausedOkBtn").addEventListener("click", closeServicePausedModal);
-  servicePausedOverlay.addEventListener("click", (e) => { if (e.target === servicePausedOverlay) closeServicePausedModal(); });
-  // The Google Places pause message, shown once per pause (once per
-  // month). Explains the free tier, the reset date, and that the app
-  // stopped calling Places so the key never bills.
-  function showPlacesPausedModal() {
-    const st = placesQuotaState();
-    if (st.modalShown) return;
-    st.modalShown = true;
-    placesQuotaSave(st);
-    showServicePausedModal("Google Places paused",
-      "You have used all " + PLACES_FREE_MONTHLY.toLocaleString() + " free Google Places requests for " + placesQuotaMonthLabel() + ", so WayPointify has paused Google Places to keep the key from ever being billed.<br><br>" +
-      "The free allowance resets on " + placesQuotaResetDate() + ". Until then the points-of-interest toggles will not find places, and the search bar will use the AI and map services instead.<br><br>" +
-      "This count is tracked on this device. For a guarantee that applies across devices, set a quota cap in <a href=\"https://console.cloud.google.com/apis/api/places.googleapis.com/quotas\" target=\"_blank\" rel=\"noopener\">Google Cloud Console &rarr; Places API (New) &rarr; Quotas</a>.");
-  }
-  // The short message shown where a Places result would have gone.
-  function placesPausedMessage() {
-    return "Google Places is paused \u2014 the " + PLACES_FREE_MONTHLY.toLocaleString() + " free requests for " + placesQuotaMonthLabel() + " are used up. It resets on " + placesQuotaResetDate() + ".";
-  }
-  async function searchGooglePlacesCategory(category, center, radiusM) {
-    if (!placesQuotaTake()) throw placesQuotaError();
-    const res = await fetch("https://places.googleapis.com/v1/places:searchNearby", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": settings.googlePlacesApiKey,
-        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.types,places.id"
-      },
-      body: JSON.stringify({
-        includedTypes: POI_GOOGLE_TYPES[category] || [],
-        maxResultCount: 12,
-        locationRestriction: { circle: { center: { latitude: center.lat, longitude: center.lng }, radius: radiusM } }
-      })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const places = Array.isArray(data.places) ? data.places : [];
-    return places.map((p) => ({
-      name: p.displayName && p.displayName.text,
-      lat: p.location && p.location.latitude,
-      lng: p.location && p.location.longitude,
-      category: category,
-      type: poiCategoryLabel(category)
-    })).filter((r) => r.name && isFinite(r.lat) && isFinite(r.lng));
-  }
-  // Points of interest now come from Google Places Nearby Search
-  // (V746), not the AI. Places returns real businesses with
-  // accurate coordinates, so no lookup or verification step is
-  // needed -- the AI's invented coordinates were the problem.
-  // One search per enabled category (up to 12 places each), run in
-  // parallel; a failed category is skipped, not fatal.
-  async function searchPoisWithGoogle(fromToggle) {
-    const gen = ++poiSearchGen;
+
+  async function searchPoisWithAI(fromToggle) {
+    const gen = ++aiPoiSearchGen;
     clearTimeout(poiFetchDebounce); // a setView just fired moveend and queued a duplicate search; this direct call is the one that runs
     if (!poiDiscoveryEnabled) return false;
     if (map.getZoom() < POI_MIN_ZOOM_PRIMARY) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return false; }
@@ -92132,45 +91861,75 @@ return maplibregl$1;
     const isSecondary = (c) => c === "gas" || c === "charging" || c === "restaurant" || c === "attraction";
     const enabledCategories = POI_TOGGLE_CATEGORIES.filter((c) => poiCategoryEnabled[c] && (map.getZoom() >= POI_MIN_ZOOM_SECONDARY || !isSecondary(c)));
     if (!enabledCategories.length) { Object.values(POI_LAYER_BY_CATEGORY).forEach((l) => l.clearLayers()); return false; }
-    if (!settings.googlePlacesApiKey) {
+    if (!aiAvailable()) {
       // An explicit toggle always gets an answer (the user just
       // asked, so they deserve to know why nothing appeared);
       // automatic searches (load, pan) mention it once a session.
-      if (fromToggle || !poiNoKeyToastShown) {
-        poiNoKeyToastShown = true;
-        showToast("Add a Google Places key in Settings to search for points of interest.");
-        showPoiSearchMessage("Add a Google Places key in Settings to search for points of interest.");
+      if (fromToggle || !aiPoiNoKeyToastShown) {
+        aiPoiNoKeyToastShown = true;
+        showToast("Add a Gemini key in Settings to search for points of interest.");
+        showPoiSearchMessage("Add a Gemini key in Settings to search for points of interest.");
       }
       return false;
     }
     const center = map.getCenter();
     const bounds = map.getBounds();
     const radiusKm = Math.max(1, Math.min(50, Math.round(map.distance(center, bounds.getNorthEast()) / 1000)));
-    const radiusM = Math.min(50000, radiusKm * 1000); // Places caps the circle at 50 km
-    const settled = await Promise.allSettled(enabledCategories.map((c) => searchGooglePlacesCategory(c, center, radiusM)));
-    if (gen !== poiSearchGen) return false; // superseded by a newer search
-    const results = [];
-    let anyFailed = false, quotaHit = false;
-    settled.forEach((s) => {
-      if (s.status === "fulfilled") results.push(...s.value);
-      else { anyFailed = true; if (s.reason && s.reason.quotaExceeded) quotaHit = true; }
-    });
-    lastPoiCenter = [center.lat, center.lng];
-    lastPoiZoom = map.getZoom();
-    const added = renderPoiResults(results);
-    if (quotaHit) showPlacesPausedModal();
-    if (added === 0) {
-      // The search ran but nothing usable came back -- say so, so
-      // "found nothing" is distinct from "didn't run".
-      if (quotaHit) {
-        // Paused by the free-tier guard: the persistent message says
-        // why, and no toast (it would repeat on every map pan).
-        showPoiSearchMessage(placesPausedMessage());
+    let text;
+    try {
+      // Web search WITHOUT json mode: Gemini rejects JSON mode
+      // (responseMimeType application/json) together with the
+      // Google Search tool, so the JSON array is pulled out of
+      // the returned text with aiExtractJson instead.
+      text = await callAI(buildAiPoiPrompt(enabledCategories, center, radiusKm), { webSearch: true });
+    } catch (e) {
+      if (gen !== aiPoiSearchGen) return false; // superseded by a newer search
+      // The web search failed -- either no web-capable service is
+      // set up, or the one that was tried (usually Gemini) couldn't
+      // answer. Fall back to the model's own knowledge so the other
+      // configured AIs (Groq, OpenAI, ...) get a turn instead of
+      // failing outright. callAI tries every ready provider in
+      // order, and names the one that picks it up.
+      try {
+        text = await callAI(buildAiPoiPrompt(enabledCategories, center, radiusKm), {});
+      } catch (e2) {
+        if (gen !== aiPoiSearchGen) return false;
+        const reason = aiPoiErrorReason(e2);
+        showToast("Couldn't search for points of interest right now. (" + reason + ")");
+        showPoiSearchMessage("Couldn't search for points of interest right now. (" + reason + ")");
         return false;
       }
+    }
+    if (gen !== aiPoiSearchGen) return false; // superseded by a newer search
+    let results;
+    try { results = JSON.parse(aiExtractJson(text)); } catch (e) {
+      // The AI answered, but not with a usable list -- say so
+      // instead of leaving the user staring at an empty map.
+      showToast("The search didn't return usable places. Try again.");
+      showPoiSearchMessage("The search didn't return usable places. Try again.");
+      return false;
+    }
+    if (!Array.isArray(results)) {
+      showToast("The search didn't return usable places. Try again.");
+      showPoiSearchMessage("The search didn't return usable places. Try again.");
+      return false;
+    }
+    lastAiPoiCenter = [center.lat, center.lng];
+    lastAiPoiZoom = map.getZoom();
+    // Confirm each place against a real map lookup before pinning
+    // it (V745) -- the AI's coordinates are not trustworthy.
+    const verified = await verifyAiPoiResults(results, gen);
+    if (gen !== aiPoiSearchGen) return false; // superseded while confirming
+    const added = renderAiPoiResults(verified);
+    if (added === 0) {
+      // The search ran but nothing usable came back -- say so, so
+      // "found nothing" is distinct from "didn't run". Distinguish
+      // "the AI found nothing" from "it found places whose locations
+      // could not be confirmed" -- the second means the AI's answers
+      // were unreliable, not that the area is empty.
       const label = enabledCategories.length === 1 ? POI_TOGGLE_LABELS[enabledCategories[0]].toLowerCase() : "places";
-      const msg = anyFailed
-        ? "Couldn't search for points of interest right now. Try again."
+      const msg = (Array.isArray(results) && results.length)
+        ? "The search found places, but their locations couldn't be confirmed on the map."
         : "No " + label + " found nearby.";
       showToast(msg);
       showPoiSearchMessage(msg);
@@ -92178,7 +91937,7 @@ return maplibregl$1;
     }
     return true;
   }
-  function renderPoiResults(results) {
+  function renderAiPoiResults(results) {
     Object.values(POI_LAYER_BY_CATEGORY).forEach((layer) => layer.clearLayers());
     // Distances are measured from the user's position when known,
     // otherwise from the map centre.
@@ -92211,13 +91970,13 @@ return maplibregl$1;
   function schedulePoiFetch() {
     clearTimeout(poiFetchDebounce);
     poiFetchDebounce = setTimeout(() => {
-      // A Places call costs quota, so only re-search when the view has
+      // An AI call costs quota, so only re-search when the view has
       // actually moved somewhere new (centre > 500 m, or a zoom
       // change), not on every small pan.
       const center = map.getCenter();
-      const moved = !lastPoiCenter || map.distance(center, lastPoiCenter) > 500;
-      const zoomed = lastPoiZoom == null || map.getZoom() !== lastPoiZoom;
-      if (moved || zoomed) searchPoisWithGoogle();
+      const moved = !lastAiPoiCenter || map.distance(center, lastAiPoiCenter) > 500;
+      const zoomed = lastAiPoiZoom == null || map.getZoom() !== lastAiPoiZoom;
+      if (moved || zoomed) searchPoisWithAI();
     }, 600);
   }
   // Bridges a discovered POI into the real, permanent waypoint system --
@@ -92299,7 +92058,7 @@ return maplibregl$1;
       const minZoom = isSecondary ? POI_MIN_ZOOM_SECONDARY : POI_MIN_ZOOM_PRIMARY;
       if (map.getZoom() < minZoom) map.setView(map.getCenter(), minZoom, { animate: false });
       // Back to the main screen: hide the Layers panel, then send
-      // the search directly to Google Places -- no search
+      // the search directly to the AI that is enabled -- no search
       // bar entry, no Enter. The search-bar spinner shows from
       // the moment the toggle triggers the search until it
       // settles, so the user can see the search is actually
@@ -92311,7 +92070,7 @@ return maplibregl$1;
       layersToggleBtn.classList.remove("active");
       const poiSpinnerEl = el("searchSpinner");
       if (poiSpinnerEl) poiSpinnerEl.style.display = "block";
-      searchPoisWithGoogle(true).then((ok) => {
+      searchPoisWithAI(true).then((ok) => {
         if (poiSpinnerEl) poiSpinnerEl.style.display = "none";
         if (ok) showToast("Showing nearby " + POI_TOGGLE_LABELS[category].toLowerCase() + ".");
       }).catch(() => {
@@ -92331,10 +92090,19 @@ return maplibregl$1;
 
 
   /* ---------- Admin mode: curate anchor region names ---------- */
-  // The Admin section (curate region names) was removed from Settings
-  // for publication (V752); the override data is kept, but there is no
-  // counter to update any more, so this is a no-op kept for its callers.
-  function refreshCuratedCount() {}
+  function refreshCuratedCount() {
+    const n = Object.keys(settings.anchorOverrides).length;
+    curatedCountHint.textContent = n + " of 842 regions curated";
+  }
+
+  adminModeToggle.addEventListener("change", () => {
+    adminMode = adminModeToggle.checked;
+    document.body.classList.toggle("hex-admin", adminMode);
+    anchorAdminActions.style.display = adminMode ? "flex" : "none";
+    toggleHexGrid(adminMode);
+    refreshAllHexCells();
+    if (adminMode) showToast("Admin mode on — click any hex to rename its region.");
+  });
 
   let editingCell = null;
   function openAnchorEditModal(cell) {
@@ -92374,6 +92142,41 @@ return maplibregl$1;
     closeAnchorEditModal();
   });
 
+  exportAnchorsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const data = JSON.stringify(settings.anchorOverrides, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "anchor-region-names.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  });
+  importAnchorsBtn.addEventListener("click", (e) => { e.stopPropagation(); importAnchorsFile.click(); });
+  importAnchorsFile.addEventListener("change", () => {
+    const file = importAnchorsFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let applied = 0, skipped = 0;
+      try {
+        const obj = JSON.parse(stripBom(String(reader.result)));
+        if (!obj || typeof obj !== "object") throw new Error("bad shape");
+        Object.keys(obj).forEach((cell) => {
+          if (!anchorCellToDefaultWord.has(cell)) { skipped++; return; }
+          const res = setAnchorOverride(cell, obj[cell]);
+          if (res.ok) applied++; else skipped++;
+        });
+        refreshCuratedCount();
+        refreshAllHexCells();
+        showToast("Imported " + applied + " region name" + (applied === 1 ? "" : "s") + (skipped ? (", skipped " + skipped) : ""));
+      } catch (e) {
+        showErrorToast("Couldn't read that file — expected a JSON export from this app.");
+      }
+      importAnchorsFile.value = "";
+    };
+    reader.readAsText(file);
+  });
 
   /* ================================================================ */
   /*  Backup & sync — full JSON export/import, plus optional GitHub    */
@@ -92451,7 +92254,7 @@ return maplibregl$1;
     return rehydratePhotoRef(ctx.owner, ctx.repo, repoPath);
   }
 
-  async function mergeBackupPayload(payload, repoContext, onProgress) {
+  async function mergeBackupPayload(payload, repoContext) {
     if (!payload || typeof payload !== "object") {
       throw new Error("Not a recognized WayPointify backup file (expected a JSON object, got " + (payload === null ? "null" : typeof payload) + ").");
     }
@@ -92543,7 +92346,6 @@ return maplibregl$1;
     const toApply = [];
     const toUnionPhotos = []; // { existingWp, incomingPhotos } -- overall update skipped, but might still carry a photo the local copy is missing
     for (const wp of payload.waypoints) {
-      if (onProgress) onProgress();
       if (!wp || !wp.id || typeof wp.lat !== "number" || typeof wp.lng !== "number") { skipped++; continue; }
       if (deletedWaypointSet.has(wp.id)) { skipped++; continue; } // deleted somewhere -- don't resurrect it
 
@@ -92655,7 +92457,6 @@ return maplibregl$1;
     let waypointFoldersAdded = 0, waypointFoldersUpdated = 0, waypointFoldersSkipped = 0;
     if (Array.isArray(payload.waypointFolders)) {
       payload.waypointFolders.forEach((f) => {
-        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { waypointFoldersSkipped++; return; }
         if (deletedWaypointFolderSet.has(f.id)) { waypointFoldersSkipped++; return; }
         const existingIndex = waypointFolders.findIndex((existing) => existing.id === f.id);
@@ -92684,7 +92485,6 @@ return maplibregl$1;
     let routesAdded = 0, routesUpdated = 0, routesSkipped = 0;
     if (Array.isArray(payload.rides)) {
       payload.rides.forEach((r) => {
-        if (onProgress) onProgress();
         if (!r || !r.id || !Array.isArray(r.points) || typeof r.distanceMeters !== "number") { routesSkipped++; return; }
         if (deletedRideSet.has(r.id)) { routesSkipped++; return; }
         const existingIndex = rides.findIndex((existing) => existing.id === r.id);
@@ -92710,7 +92510,6 @@ return maplibregl$1;
     let rideFoldersAdded = 0, rideFoldersUpdated = 0, rideFoldersSkipped = 0;
     if (Array.isArray(payload.rideFolders)) {
       payload.rideFolders.forEach((f) => {
-        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { rideFoldersSkipped++; return; }
         if (deletedRideFolderSet.has(f.id)) { rideFoldersSkipped++; return; }
         const existingIndex = rideFolders.findIndex((existing) => existing.id === f.id);
@@ -92736,7 +92535,6 @@ return maplibregl$1;
     let measurementsAdded = 0, measurementsUpdated = 0, measurementsSkipped = 0;
     if (Array.isArray(payload.measurements)) {
       payload.measurements.forEach((m) => {
-        if (onProgress) onProgress();
         if (!m || !m.id || !Array.isArray(m.points)) { measurementsSkipped++; return; }
         if (deletedMeasurementSet.has(m.id)) { measurementsSkipped++; return; }
         const existingIndex = measurements.findIndex((existing) => existing.id === m.id);
@@ -92764,7 +92562,6 @@ return maplibregl$1;
     let measurementFoldersAdded = 0, measurementFoldersUpdated = 0, measurementFoldersSkipped = 0;
     if (Array.isArray(payload.measurementFolders)) {
       payload.measurementFolders.forEach((f) => {
-        if (onProgress) onProgress();
         if (!f || !f.id || typeof f.name !== "string") { measurementFoldersSkipped++; return; }
         if (deletedMeasurementFolderSet.has(f.id)) { measurementFoldersSkipped++; return; }
         const existingIndex = measurementFolders.findIndex((existing) => existing.id === f.id);
@@ -94034,10 +93831,7 @@ return maplibregl$1;
   // fileExists(path) says whether it is already there. The cache is
   // passed in and returned for the caller to save. Returns the same
   // shape: { anyUploaded, anyFailed, cache, failures }.
-  // Photos that still need uploading to a backend (shared by the
-  // scan, which counts them, and the uploader, which uploads them --
-  // one computation, so the scan total and the upload agree).
-  function collectPhotosToUpload(cache) {
+  async function uploadWaypointPhotosWithBackend(cache, putFile, fileExists) {
     const needsUpload = [];
     const seenHashes = new Set();
     for (const wp of waypoints) {
@@ -94065,11 +93859,6 @@ return maplibregl$1;
         needsUpload.push({ hash, base64Data, path: "images/" + hash + "." + ext, waypointId: wp.id, waypointName: wp.name, dataUrl: src });
       }
     }
-    return needsUpload;
-  }
-
-  async function uploadWaypointPhotosWithBackend(cache, putFile, fileExists, onProgress) {
-    const needsUpload = collectPhotosToUpload(cache);
     let anyUploaded = false;
     let anyFailed = false;
     const failures = [];
@@ -94080,7 +93869,6 @@ return maplibregl$1;
         item.base64Data = null;
         cache[item.hash] = item.path;
         anyUploaded = true;
-        if (onProgress) onProgress();
       } catch (e) {
         // Same reasoning as the GitHub uploader: the filename is the
         // content hash, so a file already at this path IS this photo --
@@ -94090,7 +93878,6 @@ return maplibregl$1;
         if (existsAlready) {
           cache[item.hash] = item.path;
           anyUploaded = true;
-          if (onProgress) onProgress();
         } else {
           console.error("[sync] failed to upload photo " + item.path, e);
           anyFailed = true;
@@ -94455,17 +94242,6 @@ return maplibregl$1;
   // that comes back is long-lived, so the short-lived access token
   // renews itself without another sign-in.
   const DROPBOX_APP_KEY_KEY = "mapapp:dropboxAppKey";
-  // The WayPointify Dropbox app key, bundled so the end user just taps
-  // "Connect Dropbox" (one-tap, V753). The key is a public identifier,
-  // not a secret -- PKCE needs no client secret. A key the user pastes
-  // in Settings still wins over this one. Fill this in with the
-  // WayPointify app's key from dropbox.com/developers/apps.
-  const DEFAULT_DROPBOX_APP_KEY = "hxcc65gekvvov7h";
-  // The app key actually used: a pasted key wins, otherwise the bundled one.
-  function dropboxAppKey() {
-    const pasted = (dropboxAppKeyInput && dropboxAppKeyInput.value || "").trim();
-    return pasted || DEFAULT_DROPBOX_APP_KEY;
-  }
   const DROPBOX_ACCESS_KEY = "mapapp:dropboxAccessToken";
   const DROPBOX_REFRESH_KEY = "mapapp:dropboxRefreshToken";
   const DROPBOX_EXPIRES_KEY = "mapapp:dropboxTokenExpiresAt";
@@ -94524,13 +94300,9 @@ return maplibregl$1;
   }
 
   async function dropboxConnect() {
-    const appKey = dropboxAppKey();
+    const appKey = dropboxAppKeyInput.value.trim();
     if (!appKey) { dropboxStatusText.textContent = "Paste your Dropbox app key first."; showToast("Paste a Dropbox app key first.", false, true); return; }
-    // Only a pasted key is saved; the bundled key is the built-in
-    // default and must not be written over it in storage, or a later
-    // bundled-key change would be shadowed by the stored old one.
-    const pastedKey = (dropboxAppKeyInput && dropboxAppKeyInput.value || "").trim();
-    if (pastedKey) await safeLocalStorageSet(DROPBOX_APP_KEY_KEY, pastedKey);
+    await safeLocalStorageSet(DROPBOX_APP_KEY_KEY, appKey);
     // Sign-in inside the published app needs a custom URL scheme (the
     // App plugin + a db-<appkey>:// scheme in the Capacitor project) --
     // until that lands, connecting from the website is the way in.
@@ -94546,28 +94318,18 @@ return maplibregl$1;
     }
     const verifier = randomPkceString(64);
     const pkce = await pkceChallenge(verifier);
-    // The verifier doubles as the OAuth state. It travels through
-    // Dropbox and comes back in the redirect URL, so the return
-    // handler can recover it from the URL itself when no store has
-    // it (different browser/tab on a phone). The verifier is a
-    // 64-char unguessable random string, so it serves as the state,
-    // and it is single-use, so carrying it in the URL is safe.
-    const state = verifier;
-    // The verifier/state live in the app's shared store (IndexedDB on
-    // the web, SQLite in the app), NOT sessionStorage: on a phone the
-    // Dropbox sign-in often returns to a different tab, and
-    // sessionStorage is per-tab, so the returning tab would have no
-    // verifier and the exchange would fail. Awaited before navigating
-    // so the values are definitely saved before we leave.
-    await safeLocalStorageSet("mapapp:dropboxPkceVerifier", verifier);
-    await safeLocalStorageSet("mapapp:dropboxOAuthState", state);
+    const state = randomPkceString(32);
+    sessionStorage.setItem("mapapp:dropboxPkceVerifier", verifier);
+    sessionStorage.setItem("mapapp:dropboxOAuthState", state);
+    // Same tab: the verifier lives in this tab's sessionStorage, and
+    // Dropbox returns here. The app's data is already persisted, so
+    // leaving and coming back loses nothing.
     location.assign(DROPBOX_AUTHORIZE_URL
       + "?client_id=" + encodeURIComponent(appKey)
       + "&response_type=code"
       + "&code_challenge=" + encodeURIComponent(pkce.challenge)
       + "&code_challenge_method=" + pkce.method
       + "&token_access_type=offline"
-      + "&state=" + encodeURIComponent(state)
       + "&redirect_uri=" + encodeURIComponent(dropboxRedirectUri()));
   }
 
@@ -94594,38 +94356,22 @@ return maplibregl$1;
     // Strip the code from the address bar either way, so a reload doesn't
     // try to exchange the same single-use code twice.
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* address bar keeps the code -- harmless */ }
-    // Read from the shared store (V755); fall back to sessionStorage
-    // for a flow started on V754, which kept them there.
-    let expectedState = await safeLocalStorageGet("mapapp:dropboxOAuthState");
-    let verifier = await safeLocalStorageGet("mapapp:dropboxPkceVerifier");
-    if (!expectedState) expectedState = sessionStorage.getItem("mapapp:dropboxOAuthState");
-    if (!verifier) verifier = sessionStorage.getItem("mapapp:dropboxPkceVerifier");
-    await safeLocalStorageSet("mapapp:dropboxOAuthState", "");
-    await safeLocalStorageSet("mapapp:dropboxPkceVerifier", "");
+    const expectedState = sessionStorage.getItem("mapapp:dropboxOAuthState");
+    const verifier = sessionStorage.getItem("mapapp:dropboxPkceVerifier");
     sessionStorage.removeItem("mapapp:dropboxOAuthState");
     sessionStorage.removeItem("mapapp:dropboxPkceVerifier");
-    // Fallback: no store had the verifier (different browser/tab),
-    // but the state in the URL IS the verifier (dropboxConnect sets
-    // state = verifier), so use it -- the exchange can proceed.
-    if (!verifier && state) {
-      verifier = state;
-      expectedState = state;
-    }
     if (!state || state !== expectedState || !verifier) {
       dropboxStatusText.textContent = "Dropbox sign-in didn't come back as expected — try connecting again.";
-      setTimeout(() => showErrorToast("Dropbox sign-in didn't come back as expected — try connecting again.", true), 2000);
       return;
     }
     dropboxStatusText.textContent = "Finishing Dropbox sign-in…";
     try {
-      const appKey = dropboxAppKey();
+      const appKey = dropboxAppKeyInput.value.trim();
       const tokens = await dropboxExchangeCode(code, verifier, appKey);
       await dropboxStoreTokens(tokens);
       await dropboxRefreshAccountName();
       dropboxStatusText.textContent = "Connected to Dropbox.";
       await syncDropboxUI();
-      const connectedName = (await safeLocalStorageGet(DROPBOX_ACCOUNT_KEY)) || "";
-      setTimeout(() => showToast("Connected to Dropbox successfully" + (connectedName ? " as " + connectedName : "") + ".", false, true, 6000), 2000);
     } catch (e) {
       console.error("[dropbox] sign-in failed:", e);
       const reason = describeBackendSyncError(e, "Dropbox");
@@ -94641,7 +94387,7 @@ return maplibregl$1;
     // Expired or missing -- renew from the long-lived refresh token.
     const refresh = await safeLocalStorageGet(DROPBOX_REFRESH_KEY);
     if (!refresh) return token; // may be empty; the call fails with a clear 401
-    const appKey = dropboxAppKey();
+    const appKey = dropboxAppKeyInput.value.trim();
     if (!appKey) return token;
     const body = new URLSearchParams({ grant_type: "refresh_token", refresh_token: refresh, client_id: appKey });
     const res = await fetchWithTimeout(DROPBOX_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body.toString() });
@@ -94716,18 +94462,10 @@ return maplibregl$1;
   async function syncDropboxUI() {
     const connected = await dropboxIsConnected();
     const account = (await safeLocalStorageGet(DROPBOX_ACCOUNT_KEY)) || "";
-    // One-tap wording when a bundled key is present (V753); otherwise
-    // the HTML default (bring your own key) already says the right thing.
-    const dropboxHintEl = document.getElementById("dropboxHintText");
-    if (dropboxHintEl && DEFAULT_DROPBOX_APP_KEY) {
-      dropboxHintEl.textContent = "Sync waypoints, routes, and measurements between devices through your Dropbox, the way Joplin does — the app keeps its own folder in your Dropbox and every device reads and writes the same files. Just tap Connect Dropbox below and sign in to your Dropbox account. (Advanced: paste your own Dropbox app key below to use your own app instead.)";
-    }
     if (connected) {
       dropboxAccountText.textContent = account ? "Connected as " + account + "." : "Connected to Dropbox.";
     } else if (location.protocol === "https:" || location.hostname === "localhost") {
-      dropboxAccountText.textContent = dropboxAppKey()
-        ? "Not connected. Tap Connect Dropbox below to sign in."
-        : "Not connected. Register this redirect URI in your Dropbox app: " + dropboxRedirectUri();
+      dropboxAccountText.textContent = "Not connected. Register this redirect URI in your Dropbox app: " + dropboxRedirectUri();
     } else {
       dropboxAccountText.textContent = "Not connected. Dropbox sign-in works from the published site (https://xscores.github.io/MapApp/), not from a local file.";
     }
@@ -94750,64 +94488,14 @@ return maplibregl$1;
     await syncDropboxUI();
   }
 
-  // ---- Dropbox sync progress (V758) ----
-  // "Items" = waypoints + rides + measurements + folders (local and
-  // remote) + photos to upload. The scan counts them before the sync
-  // starts; the bar and the "X of Y" count climb as each one is done.
-  const dropboxSyncProgress = { total: 0, done: 0 };
-  function dropboxSyncProgressRender(phase) {
-    const row = document.getElementById("dropboxSyncProgressRow");
-    const stats = document.getElementById("dropboxSyncStatsRow");
-    const fill = document.getElementById("dropboxSyncProgressFill");
-    const pct = document.getElementById("dropboxSyncPercent");
-    const count = document.getElementById("dropboxSyncCountText");
-    const phaseEl = document.getElementById("dropboxSyncPhaseText");
-    if (!row || !fill || !pct || !count) return;
-    row.style.display = "";
-    if (stats) stats.style.display = "";
-    const total = dropboxSyncProgress.total || 0;
-    const done = Math.min(dropboxSyncProgress.done, total);
-    fill.style.width = (total > 0 ? (done / total * 100) : 0) + "%";
-    pct.textContent = (total > 0 ? Math.round(done / total * 100) : 0) + "%";
-    count.textContent = done + " of " + total;
-    if (phaseEl && phase !== undefined) phaseEl.textContent = phase;
-  }
-  function dropboxSyncProgressStart(total, phase) {
-    dropboxSyncProgress.total = total;
-    dropboxSyncProgress.done = 0;
-    dropboxSyncProgressRender(phase);
-  }
-  function dropboxSyncProgressAdd(n, phase) {
-    dropboxSyncProgress.done += (n || 0);
-    dropboxSyncProgressRender(phase);
-  }
-  function dropboxSyncProgressHide() {
-    const row = document.getElementById("dropboxSyncProgressRow");
-    const stats = document.getElementById("dropboxSyncStatsRow");
-    if (row) row.style.display = "none";
-    if (stats) stats.style.display = "none";
-  }
-  function dropboxSyncCountPayloadItems(payload) {
-    if (!payload || typeof payload !== "object") return 0;
-    const n = (a) => Array.isArray(a) ? a.length : 0;
-    return n(payload.waypoints) + n(payload.rides) + n(payload.measurements)
-      + n(payload.waypointFolders) + n(payload.rideFolders) + n(payload.measurementFolders);
-  }
-  function dropboxSyncCountLocalItems() {
-    return waypoints.length + rides.length + measurements.length
-      + waypointFolders.length + rideFolders.length + measurementFolders.length;
-  }
-
-    async function performDropboxPull(preloadedBuf, onProgress) {
+  async function performDropboxPull() {
     if (!(await dropboxIsConnected())) { dropboxStatusText.textContent = "Connect Dropbox first."; return { ok: false, reason: "Connect Dropbox first." }; }
     dropboxStatusText.textContent = "Pulling…";
     try {
-      // preloadedBuf is the file the scan already downloaded (so the
-      // sync downloads waypoints.json once, not twice).
-      const buf = (preloadedBuf !== undefined) ? preloadedBuf : await dropboxDownload(DROPBOX_DATA_FILE);
+      const buf = await dropboxDownload(DROPBOX_DATA_FILE);
       if (!buf) {
         dropboxStatusText.textContent = "No waypoints.json in Dropbox yet — sync again to create it.";
-        return { ok: true, reason: null, remoteCount: 0 };
+        return { ok: true, reason: null };
       }
       let payload;
       try { payload = JSON.parse(stripBom(new TextDecoder().decode(buf))); }
@@ -94818,10 +94506,10 @@ return maplibregl$1;
         return { ok: false, reason: "That file isn't valid WayPointify data." };
       }
       dropboxStatusText.textContent = "Merging…";
-      await mergeBackupPayload(payload, { fetchPhoto: dropboxFetchPhoto }, onProgress);
+      await mergeBackupPayload(payload, { fetchPhoto: dropboxFetchPhoto });
       await repairUnresolvedSyncPhotoRefs(dropboxFetchPhoto);
       dropboxStatusText.textContent = "Pulled just now.";
-      return { ok: true, reason: null, remoteCount: dropboxSyncCountPayloadItems(payload) };
+      return { ok: true, reason: null };
     } catch (e) {
       console.error("[dropbox pull] error:", e);
       const reason = describeBackendSyncError(e, "Dropbox");
@@ -94831,12 +94519,12 @@ return maplibregl$1;
     }
   }
 
-    async function performDropboxPush(onProgress) {
+  async function performDropboxPush() {
     if (!(await dropboxIsConnected())) { showToast("Connect Dropbox first.", false, true); return false; }
     try {
       dropboxStatusText.textContent = "Uploading photos…";
       const cache = await loadPhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY);
-      const photoResult = await uploadWaypointPhotosWithBackend(cache, dropboxPutPhoto, dropboxPhotoExists, onProgress);
+      const photoResult = await uploadWaypointPhotosWithBackend(cache, dropboxPutPhoto, dropboxPhotoExists);
       reportPhotoUploadFailures(photoResult);
       if (photoResult.anyUploaded) await savePhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY, photoResult.cache);
       dropboxStatusText.textContent = "Pushing…";
@@ -94853,59 +94541,18 @@ return maplibregl$1;
     }
   }
 
-    async function performDropboxSync() {
+  async function performDropboxSync() {
     dropboxSyncBtn.disabled = true;
     await ensureAllPhotoMeta();
-    dropboxStatusText.textContent = "Scanning…";
-    // ---- Initial scan: count everything the sync will touch, so the
-    // bar and the "X of Y" have a real total before the sync starts.
-    // Local items + remote items (waypoints.json, downloaded once here
-    // and reused by the pull) + photos still to upload.
-    const localCount = dropboxSyncCountLocalItems();
-    let remoteBuf = null;
-    let remoteCount = 0;
-    let remotePayload = null;
-    try {
-      remoteBuf = await dropboxDownload(DROPBOX_DATA_FILE);
-      if (remoteBuf) {
-        remotePayload = JSON.parse(stripBom(new TextDecoder().decode(remoteBuf)));
-        remoteCount = dropboxSyncCountPayloadItems(remotePayload);
-      }
-    } catch (scanErr) {
-      console.error("[dropbox scan] couldn't read the Dropbox file:", scanErr);
-      dropboxStatusText.textContent = "Couldn't read the Dropbox file — check the connection and try again.";
-      showErrorToast("Couldn't read the Dropbox file.", true);
-      dropboxSyncBtn.disabled = false;
-      return;
-    }
-    const photoCache = await loadPhotoCacheFor(DROPBOX_PHOTO_CACHE_KEY);
-    const photosToUpload = collectPhotosToUpload(photoCache).length;
-    const total = localCount + remoteCount + photosToUpload;
-    dropboxSyncProgressStart(total, "Scanning…");
-    dropboxStatusText.textContent = total > 0
-      ? "Found " + total + " item" + (total === 1 ? "" : "s") + " to sync."
-      : "Nothing to sync.";
-    const onProgress = () => dropboxSyncProgressAdd(1);
-    const pullResult = await performDropboxPull(remoteBuf, onProgress);
+    const pullResult = await performDropboxPull();
     if (!pullResult.ok) {
       dropboxSyncBtn.disabled = false;
-      dropboxSyncProgressHide();
       showToast("Sync stopped (nothing was pushed, to avoid overwriting Dropbox with an incomplete list): " + pullResult.reason, false, true);
       return;
     }
-    const pushed = await performDropboxPush(onProgress);
+    const pushed = await performDropboxPush();
     dropboxSyncBtn.disabled = false;
-    if (pushed) {
-      // The data-file upload carries the local items; the bar and the
-      // count land on the total here so the sync ends exactly at "Y of Y".
-      dropboxSyncProgress.total = total;
-      dropboxSyncProgress.done = total;
-      dropboxSyncProgressRender("Sync completed");
-      dropboxStatusText.textContent = "Sync completed.";
-      showToast("Sync completed — " + total + " item" + (total === 1 ? "" : "s") + " synced.");
-    } else {
-      dropboxSyncProgressHide();
-    }
+    if (pushed) { dropboxStatusText.textContent = "Synced just now."; showToast("Synced with Dropbox."); }
   }
 
   async function performDropboxForcePush() {
@@ -95011,8 +94658,6 @@ return maplibregl$1;
   refreshOwmUi();
   geminiKeyInput.value = "";
   refreshGeminiUi();
-  placesKeyInput.value = "";
-  refreshPlacesKeyUi();
   refreshTtsUi();
   refreshHomeUi();
   refreshLocationMarkerSettingsUi();
@@ -107244,90 +106889,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     if (placed.length) showNearbyOnMap(placed, origin);
     if (o.spoken) speak(answer || "Here are some suggestions.");
   }
-  // Normalise a place name for duplicate detection: lowercase, and
-  // drop anything that is not a letter or digit.
-  function normalizePlaceName(name) {
-    return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-  // Two records for the same place: keep one, with the richer
-  // record's information. The record with more populated fields
-  // (address, city, website, hours, rating, reviews) wins as the
-  // base; any field it lacks is filled from the other. Google's
-  // coordinates win for the pin (they are the accurate ones).
-  function mergeNearbyPlaceRecords(a, b) {
-    const infoScore = (r) => [r.address, r.city, r.web, r.hours].filter((v) => v).length + (r.rating != null ? 1 : 0) + ((r.reviews || 0) > 0 ? 1 : 0);
-    const base = infoScore(a) >= infoScore(b) ? a : b;
-    const other = base === a ? b : a;
-    const merged = Object.assign({}, base);
-    ["address", "city", "web", "hours"].forEach((f) => { if (!merged[f] && other[f]) merged[f] = other[f]; });
-    if (merged.rating == null && other.rating != null) merged.rating = other.rating;
-    if (!(merged.reviews > 0) && (other.reviews || 0) > 0) { merged.reviews = other.reviews; merged.ratingSource = other.ratingSource; }
-    const google = a.fromGoogle ? a : (b.fromGoogle ? b : null);
-    if (google) { merged.lat = google.lat; merged.lng = google.lng; merged.fromGoogle = true; }
-    const kmOf = (r) => isFinite(r.km) ? r.km : Infinity;
-    merged.km = Math.min(kmOf(a), kmOf(b));
-    if (!isFinite(merged.km)) merged.km = base.km;
-    return merged;
-  }
-  // Combine the OSM/AI places with the Google Places ones (V747).
-  // A place both sources found (same name, within 100 m) appears
-  // once, with the richer record's information; the rest are
-  // complementary. Result is nearest-first, capped at 10.
-  function mergeNearbyPlaces(places, googlePlaces) {
-    const out = places.slice();
-    (googlePlaces || []).forEach((g) => {
-      const gn = normalizePlaceName(g.name);
-      const dup = out.find((p) => {
-        const pn = normalizePlaceName(p.name);
-        if (!pn || !gn) return false;
-        if (pn !== gn && pn.indexOf(gn) < 0 && gn.indexOf(pn) < 0) return false;
-        return haversineMeters(p.lat, p.lng, g.lat, g.lng) < 100;
-      });
-      if (dup) out[out.indexOf(dup)] = mergeNearbyPlaceRecords(dup, g);
-      else out.push(g);
-    });
-    out.sort((a, b) => (isFinite(a.km) ? a.km : Infinity) - (isFinite(b.km) ? b.km : Infinity));
-    return out.slice(0, 10);
-  }
-  // Google Places Text Search for the search bar (V747). Runs in
-  // parallel with the AI/OSM lookup so the two can complement each
-  // other; returns [] when there is no Places key. Text Search is
-  // billed as Pro (displayName), the same as Nearby Search.
-  async function searchGooglePlacesText(query, origin) {
-    if (!settings.googlePlacesApiKey) return [];
-    if (!placesQuotaTake()) throw placesQuotaError();
-    const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": settings.googlePlacesApiKey,
-        "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location,places.types,places.id"
-      },
-      body: JSON.stringify({
-        textQuery: query,
-        locationRestriction: { circle: { center: { latitude: origin.lat, longitude: origin.lng }, radius: 30000 } },
-        maxResultCount: 10
-      })
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const places = Array.isArray(data.places) ? data.places : [];
-    return places.map((p) => {
-      const addr = (p.formattedAddress || "").trim();
-      const parts = addr.split(",").map((s) => s.trim()).filter(Boolean);
-      const types = Array.isArray(p.types) ? p.types : [];
-      const lat = p.location && p.location.latitude, lng = p.location && p.location.longitude;
-      return {
-        name: p.displayName && p.displayName.text,
-        lat: lat, lng: lng,
-        km: (isFinite(lat) && isFinite(lng)) ? haversineMeters(origin.lat, origin.lng, lat, lng) / 1000 : Infinity,
-        address: addr, city: parts.length >= 2 ? parts[1] : "",
-        web: "", hours: "", rating: null, reviews: 0,
-        isFood: types.some((t) => ["restaurant", "fast_food_restaurant", "cafe", "bakery", "bar"].includes(t)),
-        fromGoogle: true
-      };
-    }).filter((r) => r.name && isFinite(r.lat) && isFinite(r.lng));
-  }
   async function runNearbySearch(q, opts) {
     const o = opts || {}, seq = ++nearbySeq;
     searchSeq++; // any text search still in flight is now out of date
@@ -107372,11 +106933,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
       const searchName = intent.businessName || nearbyQueryText(q);
       const webWanted = !!intent.nameSearch && aiWebSearchAvailable();
       const webPromise = webWanted ? webLookupBusiness(searchName, origin).then((r) => ({ ok: true, places: r })).catch((e) => ({ ok: false, error: (e && e.message) || "no answer" })) : null;
-      // Google Places runs at the same time as the AI/OSM lookup
-      // (V747), so the two can complement each other; merged in below.
-      const googlePromise = settings.googlePlacesApiKey
-        ? searchGooglePlacesText(searchName, origin).then((r) => ({ ok: true, places: r })).catch((e) => ({ ok: false, error: (e && e.message) || "no answer", quotaExceeded: !!(e && e.quotaExceeded) }))
-        : null;
       let places = [], source = "osm", osmError = null;
       try {
         places = await nearbyPlaces(intent, origin);
@@ -107413,23 +106969,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         if (found.length) { places = found; source = "web"; fromWeb = true; }
       } else if (!places.length) {
         steps.push("web search by AI: " + (!aiAvailable() ? "no AI service is set up on this device (keys aren't synced between devices)" : !aiWebSearchAvailable() ? "none of your AI services can search the web" : "not needed"));
-      }
-      // Google Places ran in parallel with the AI/OSM lookup (V747):
-      // merge its results in, so the two sources complement each
-      // other. A place both found appears once, with the richer
-      // record's information; the rest are complementary.
-      if (googlePromise) {
-        const googleResult = await googlePromise;
-        if (seq !== nearbySeq) return;
-        if (googleResult.ok) {
-          const osmCount = places.length;
-          places = mergeNearbyPlaces(places, googleResult.places);
-          if (osmCount === 0 && places.length) source = "google";
-          steps.push("Google Places: " + (googleResult.places.length ? "found " + googleResult.places.length : "nothing found"));
-        } else {
-          if (googleResult.quotaExceeded) showPlacesPausedModal();
-          steps.push("Google Places: " + googleResult.error);
-        }
       }
       if (!places.length) {
         // One step per line; an AI problem's advice is given once, at the end.
@@ -107472,8 +107011,6 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         ? { isMessage: true, text: "\u2728 Found on the web by AI, nearest first. Check before you go." }
         : source === "address"
         ? { isMessage: true, text: "The main place service didn't answer, so these come from the map's address search, nearest first. It may miss some places." }
-        : source === "google"
-        ? { isMessage: true, text: "Found on Google Places, nearest first." }
         : fromWeb
         ? { isMessage: true, text: "\u2728 Not in OpenStreetMap, so " + (places.length === 1 ? "this address was" : "these addresses were") + " found on the web, nearest first. Check before you go." }
         : { isMessage: true, text: (intent.backup ? "The AI couldn't answer, so the built-in search was used. " : "") + (intent.ai ? "\u2728 " : "") + (places.length === 1 ? "The closest " + intent.label.replace(/^places/, "place") : "The " + places.length + " closest " + intent.label) + " to " + origin.where + (ranked ? ", best reviewed first" : ", nearest first") + "." };
