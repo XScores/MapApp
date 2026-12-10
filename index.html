@@ -1984,7 +1984,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
     color:var(--text-mute); font-size:12px; font-weight:700; cursor:pointer; padding:0; line-height:1; border-radius:4px;}
   .az-letter-btn:hover{color:var(--amber-light); background:rgba(var(--accent-rgb),.12);}
   .az-letter-btn.active{color:var(--amber); background:rgba(var(--accent-rgb),.22); font-weight:700;}
-  .az-letter-btn.no-match{color:#3a4356;}
+  /* V778: a letter with no folder or item is greyed out (opacity, so it reads on light and dark styles) */
+  .az-letter-btn.no-match{color:var(--text-mute); opacity:.28; cursor:default;}
+  .az-letter-btn.no-match:hover{background:none; color:var(--text-mute);}
+  /* V778: the A-Z on/off checkbox above A. Off: the list keeps the user's own order and the letters grey out. */
+  .az-sort-toggle{flex:0 0 auto; width:24px; height:24px; margin-bottom:4px; display:flex; align-items:center; justify-content:center;
+    background:none; border:none; padding:0; cursor:pointer; color:var(--text-mute);}
+  .az-sort-box{width:15px; height:15px; border-radius:4px; border:1.5px solid var(--text-mute); display:flex; align-items:center; justify-content:center; color:transparent;}
+  .az-sort-toggle.checked .az-sort-box{background:var(--amber); border-color:var(--amber); color:#0f172a;}
+  /* V779: Light UI -- a white check on the blue fill; Grey UI -- no fill, just the check on the box's own background */
+  html.ui-apple .az-sort-toggle.checked .az-sort-box{color:#fff;}
+  html.ui-google .az-sort-toggle.checked .az-sort-box{background:transparent; border-color:var(--text-mute); color:var(--amber);}
+  .az-picker.az-off .az-letter-btn{opacity:.22; pointer-events:none; cursor:default;}
+  .reorder-indicator{position:fixed; height:3px; border-radius:2px; background:var(--amber); box-shadow:0 0 6px rgba(var(--accent-rgb),.6); z-index:9999; pointer-events:none; display:none;}
   .empty-state{text-align:center; margin-top:60px; padding:0 24px; color:var(--text-mute);}
   .empty-state .icon{color:#334155; margin-bottom:10px;}
   .empty-state p{font-size:13px; margin:0;}
@@ -5474,6 +5486,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
     <div class="panel-list-wrap hidden" id="panelLinkView">
       <div class="panel-list" id="linkPanelList"></div>
+      <div class="az-picker" id="linkAzPicker"></div>
     </div>
     <p class="panel-no-results" id="linkNoResults" style="display:none;">No linked people match your search.</p>
     <input type="file" id="cardPhotoFileInput" accept="image/*" multiple style="display:none;" />
@@ -85017,7 +85030,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "776";
+  const APP_VERSION = "779";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -85899,6 +85912,7 @@ return maplibregl$1;
   const panelTabLink = el("panelTabLink");
   const panelLinkView = el("panelLinkView");
   const linkPanelList = el("linkPanelList");
+  const linkAzPicker = el("linkAzPicker");
   const linkSearchRow = el("linkSearchRow");
   const linkSearchInput = el("linkSearchInput");
   const linkSearchClearBtn = el("linkSearchClearBtn");
@@ -90589,9 +90603,9 @@ return maplibregl$1;
     const expanded = expandedLinkFolderIds.has(folder.id);
     const bodyHtml = expanded
       ? (() => {
-          const bodyEntries = childFolders.map((f) => ({ name: f.name, html: linkFolderAccordionHtml(f) }))
-            .concat(items.map((c) => ({ name: c.name, html: linkConnectionCardHtml(c) })))
-            .sort((a, b) => compareSortNames(a.name, b.name));
+          const bodyEntries = childFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: linkFolderAccordionHtml(f) }))
+            .concat(items.map((c) => ({ name: c.name, manualOrder: c.manualOrder, html: linkConnectionCardHtml(c) })))
+            .sort(listEntryCompare("link"));
           return bodyEntries.length === 0
             ? '<div class="folder-accordion-empty">Empty — no one or subfolders yet.</div>'
             : bodyEntries.map((e) => e.html).join("");
@@ -90646,9 +90660,9 @@ return maplibregl$1;
       const treeIds = linkFolderTreeIds(f.id);
       return connections.some((c) => treeIds.has(c.folderId) && visibleIds.has(c.id));
     });
-    const entries = foldersWithMatches.map((f) => ({ name: f.name, html: linkFolderAccordionHtml(f) }))
-      .concat(ungrouped.map((c) => ({ name: c.name, html: linkConnectionCardHtml(c) })))
-      .sort((a, b) => compareSortNames(a.name, b.name));
+    const entries = foldersWithMatches.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: linkFolderAccordionHtml(f) }))
+      .concat(ungrouped.map((c) => ({ name: c.name, manualOrder: c.manualOrder, html: linkConnectionCardHtml(c) })))
+      .sort(listEntryCompare("link"));
 
     if (connections.length === 0 && connectFolders.length === 0) {
       linkPanelList.innerHTML = '<div class="empty-state">' + icon("share", 28) +
@@ -90660,7 +90674,33 @@ return maplibregl$1;
     }
     linkNoResults.style.display = connections.length > 0 && entries.length === 0 ? "block" : "none";
     bindLinkListEvents();
+    refreshLinkAzPickerAvailability();
   }
+  // V778: the Link tab gets the same A-Z index (and A-Z on/off) as the other tabs.
+  function getLinkAzVisibleEntries() {
+    const entries = [];
+    function walk(containerEl) {
+      Array.from(containerEl.children).forEach((el) => {
+        if (el.classList.contains("card")) {
+          if (el.style.display === "none") return;
+          const c = connections.find((x) => x.id === el.dataset.id);
+          if (c) entries.push({ name: c.name, el });
+        } else if (el.classList.contains("folder-accordion")) {
+          const folder = connectFolders.find((f) => f.id === el.dataset.folderId);
+          if (!folder) return;
+          entries.push({ name: folder.name, el });
+          if (el.classList.contains("expanded")) {
+            const body = Array.from(el.children).find((c) => c.classList.contains("folder-accordion-body"));
+            if (body) walk(body);
+          }
+        }
+      });
+    }
+    walk(linkPanelList);
+    return entries;
+  }
+  function refreshLinkAzPickerAvailability() { refreshAzPickerFor(linkAzPicker, "link", getLinkAzVisibleEntries); }
+  setupAzPicker(linkAzPicker, "link", getLinkAzVisibleEntries, () => renderLinkList());
   function bindLinkListEvents() {
     linkPanelList.querySelectorAll('[data-action="link-folder-toggle"]').forEach((header) => {
       header.addEventListener("click", () => {
@@ -90680,6 +90720,7 @@ return maplibregl$1;
     });
     // People can be dragged into a folder like waypoints, routes and measurements
     setupDragToFolder(linkPanelList, {
+      reorder: listReorder("link"),
       itemSelector: ".card[data-link-card]",
       getItemId: (el) => el.dataset.id,
       assignToFolder: (id, folderId) => {
@@ -90694,6 +90735,7 @@ return maplibregl$1;
     // refused when the target is the folder itself or one of its
     // descendants.
     setupDragToFolder(linkPanelList, {
+      reorder: listReorder("link"),
       itemSelector: ".folder-accordion",
       handleSelector: ".folder-header-grip",
       ownHandleSelector: ":scope > .folder-accordion-header",
@@ -103322,9 +103364,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const ungrouped = rides.filter((r) => !r.folderId);
     const editingFolder = editingRouteFolderId ? rideFolders.find((f) => f.id === editingRouteFolderId) : null;
     const restFolders = rideFolders.filter((f) => !f.parentFolderId && f.id !== editingRouteFolderId);
-    const restEntries = restFolders.map((f) => ({ name: f.name, html: routeFolderAccordionHtml(f) }))
-      .concat(ungrouped.map((r) => ({ name: r.name, html: rideCardHtml(r) })))
-      .sort((a, b) => compareSortNames(a.name, b.name));
+    const restEntries = restFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: routeFolderAccordionHtml(f) }))
+      .concat(ungrouped.map((r) => ({ name: r.name, manualOrder: r.manualOrder, html: rideCardHtml(r) })))
+      .sort(listEntryCompare("routes"));
     const entries = editingFolder ? [{ name: editingFolder.name, html: routeFolderAccordionHtml(editingFolder) }].concat(restEntries) : restEntries;
     routesPanelList.innerHTML = entries.map((e) => e.html).join("");
     routesPanelList.querySelectorAll(".ride-card").forEach((cardEl) => {
@@ -103379,6 +103421,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     });
     bindRouteFolderAccordionEvents();
     setupDragToFolder(routesPanelList, {
+      reorder: listReorder("routes"),
       itemSelector: ".ride-card",
       getItemId: (el) => el.dataset.id,
       assignToFolder: (rideId, folderId) => {
@@ -103397,6 +103440,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     // refused when the target is the folder itself or one of its
     // descendants.
     setupDragToFolder(routesPanelList, {
+      reorder: listReorder("routes"),
       itemSelector: ".folder-accordion",
       handleSelector: ".folder-header-grip",
       ownHandleSelector: ":scope > .folder-accordion-header",
@@ -103487,9 +103531,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const ungrouped = measurements.filter((m) => !m.folderId);
     const editingFolder = editingMeasurementFolderId ? measurementFolders.find((f) => f.id === editingMeasurementFolderId) : null;
     const restFolders = measurementFolders.filter((f) => !f.parentFolderId && f.id !== editingMeasurementFolderId);
-    const restEntries = restFolders.map((f) => ({ name: f.name, html: measurementFolderAccordionHtml(f) }))
-      .concat(ungrouped.map((m) => ({ name: m.name, html: measurementCardHtml(m) })))
-      .sort((a, b) => compareSortNames(a.name, b.name));
+    const restEntries = restFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: measurementFolderAccordionHtml(f) }))
+      .concat(ungrouped.map((m) => ({ name: m.name, manualOrder: m.manualOrder, html: measurementCardHtml(m) })))
+      .sort(listEntryCompare("measurements"));
     const entries = editingFolder ? [{ name: editingFolder.name, html: measurementFolderAccordionHtml(editingFolder) }].concat(restEntries) : restEntries;
     measurementsPanelList.innerHTML = entries.map((e) => e.html).join("");
     measurementsPanelList.querySelectorAll("[data-action='route-to-measurement']").forEach((btn) => btn.addEventListener("click", (e) => {
@@ -103578,6 +103622,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     });
     bindMeasurementFolderAccordionEvents();
     setupDragToFolder(measurementsPanelList, {
+      reorder: listReorder("measurements"),
       itemSelector: ".ride-card",
       getItemId: (el) => el.dataset.id,
       assignToFolder: (measurementId, folderId) => {
@@ -103596,6 +103641,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     // movable; a drop is refused when the target is the folder
     // itself or one of its descendants.
     setupDragToFolder(measurementsPanelList, {
+      reorder: listReorder("measurements"),
       itemSelector: ".folder-accordion",
       handleSelector: ".folder-header-grip",
       ownHandleSelector: ":scope > .folder-accordion-header",
@@ -103646,11 +103692,10 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         } else if (el.classList.contains("folder-accordion")) {
           const folder = rideFolders.find((f) => f.id === el.dataset.folderId);
           if (!folder) return;
+          entries.push({ name: folder.name, el }); // V778: an open folder's own name counts too
           if (el.classList.contains("expanded")) {
             const body = Array.from(el.children).find((c) => c.classList.contains("folder-accordion-body"));
             if (body) walk(body);
-          } else {
-            entries.push({ name: folder.name, el });
           }
         }
       });
@@ -103658,29 +103703,8 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     walk(routesPanelList);
     return entries;
   }
-  function renderRoutesAzPicker() {
-    routesAzPicker.innerHTML = AZ_LETTERS.map((l) =>
-      '<button type="button" class="az-letter-btn" data-letter="' + l + '" title="Jump to ' + l + '">' + l + "</button>"
-    ).join("");
-    routesAzPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const letter = btn.dataset.letter;
-        const target = getRoutesAzVisibleEntries().find((entry) => getIndexLetter(entry.name) === letter);
-        if (!target) return;
-        target.el.scrollIntoView({ block: "start", behavior: "smooth" });
-        btn.classList.add("active");
-        setTimeout(() => btn.classList.remove("active"), 500);
-      });
-    });
-    refreshRoutesAzPickerAvailability();
-  }
-  function refreshRoutesAzPickerAvailability() {
-    const available = new Set(getRoutesAzVisibleEntries().map((entry) => getIndexLetter(entry.name)));
-    routesAzPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.classList.toggle("no-match", !available.has(btn.dataset.letter)); btn.setAttribute("aria-disabled", String(!available.has(btn.dataset.letter)));
-    });
-  }
+  function renderRoutesAzPicker() { setupAzPicker(routesAzPicker, "routes", getRoutesAzVisibleEntries, () => renderRoutesList()); }
+  function refreshRoutesAzPickerAvailability() { refreshAzPickerFor(routesAzPicker, "routes", getRoutesAzVisibleEntries); }
   renderRoutesAzPicker();
 
   // Same pattern for the Measurements tab.
@@ -103695,11 +103719,10 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         } else if (el.classList.contains("folder-accordion")) {
           const folder = measurementFolders.find((f) => f.id === el.dataset.folderId);
           if (!folder) return;
+          entries.push({ name: folder.name, el }); // V778: an open folder's own name counts too
           if (el.classList.contains("expanded")) {
             const body = Array.from(el.children).find((c) => c.classList.contains("folder-accordion-body"));
             if (body) walk(body);
-          } else {
-            entries.push({ name: folder.name, el });
           }
         }
       });
@@ -103707,29 +103730,8 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     walk(measurementsPanelList);
     return entries;
   }
-  function renderMeasurementsAzPicker() {
-    measurementsAzPicker.innerHTML = AZ_LETTERS.map((l) =>
-      '<button type="button" class="az-letter-btn" data-letter="' + l + '" title="Jump to ' + l + '">' + l + "</button>"
-    ).join("");
-    measurementsAzPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const letter = btn.dataset.letter;
-        const target = getMeasurementsAzVisibleEntries().find((entry) => getIndexLetter(entry.name) === letter);
-        if (!target) return;
-        target.el.scrollIntoView({ block: "start", behavior: "smooth" });
-        btn.classList.add("active");
-        setTimeout(() => btn.classList.remove("active"), 500);
-      });
-    });
-    refreshMeasurementsAzPickerAvailability();
-  }
-  function refreshMeasurementsAzPickerAvailability() {
-    const available = new Set(getMeasurementsAzVisibleEntries().map((entry) => getIndexLetter(entry.name)));
-    measurementsAzPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.classList.toggle("no-match", !available.has(btn.dataset.letter)); btn.setAttribute("aria-disabled", String(!available.has(btn.dataset.letter)));
-    });
-  }
+  function renderMeasurementsAzPicker() { setupAzPicker(measurementsAzPicker, "measurements", getMeasurementsAzVisibleEntries, () => renderMeasurementsList()); }
+  function refreshMeasurementsAzPickerAvailability() { refreshAzPickerFor(measurementsAzPicker, "measurements", getMeasurementsAzVisibleEntries); }
   renderMeasurementsAzPicker();
 
   // Shared by both entry points (the Layers panel button and the one now
@@ -106270,13 +106272,36 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     searchSeq++;
     searchSpinner.style.display = "none";
   });
+  // V777: open the collapsed search and focus it inside the tap. iOS keeps
+  // a field that was focused without its keyboard (the zero-size collapsed
+  // textarea) as the active element, and then ignores later taps on it, so
+  // the keyboard never came up. Clear that stale focus first, let the
+  // expanded layout apply, then focus.
+  function expandSearchAndFocus() {
+    searchWrap.classList.add("expanded");
+    if (document.activeElement === searchInput) searchInput.blur();
+    void searchInput.offsetWidth; // apply the expanded size before focusing
+    try { searchInput.focus({ preventScroll: true }); } catch (err) { searchInput.focus(); }
+  }
+  // V777: true when the on-screen keyboard looks hidden (iOS shrinks the
+  // visual viewport when it is up).
+  function searchKeyboardHidden() {
+    const vv = window.visualViewport;
+    return !vv || vv.height > window.innerHeight * 0.8;
+  }
+  // V777: a tap on the expanded field while it already holds focus but the
+  // keyboard is down (focused earlier without a keyboard) would do nothing
+  // on iOS. Drop the stale focus at touchstart so the tap focuses it fresh
+  // and iOS raises the keyboard.
+  searchInput.addEventListener("touchstart", () => {
+    if (document.activeElement === searchInput && searchKeyboardHidden()) searchInput.blur();
+  }, { passive: true });
   searchBox.addEventListener("click", (e) => {
     // V776: always stop the click here, so it never reaches the
     // document handler that collapses the search on an outside tap.
     e.stopPropagation();
     if (window.matchMedia("(max-width:600px)").matches && !searchWrap.classList.contains("expanded")) {
-      searchWrap.classList.add("expanded");
-      searchInput.focus();
+      expandSearchAndFocus();
     }
   });
   // V775: focus in the touch gesture too -- on iOS touchend is the most
@@ -106290,14 +106315,14 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
       // the document handler collapse it again.
       e.preventDefault();
       e.stopPropagation();
-      searchWrap.classList.add("expanded");
-      searchInput.focus();
+      expandSearchAndFocus();
     }
   });
   searchCollapseBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     searchWrap.classList.remove("expanded");
     searchResultsEl.classList.remove("show");
+    searchInput.blur(); // V777: never leave the hidden field holding focus
   });
   document.addEventListener("click", (e) => {
     // A tap on something the search just replaced (the "Find ... near you"
@@ -106306,6 +106331,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     if (!e.target.isConnected) return;
     if (!e.target.closest(".search-wrap")) {
       searchResultsEl.classList.remove("show");
+      if (searchWrap.classList.contains("expanded") && document.activeElement === searchInput) searchInput.blur(); // V777
       searchWrap.classList.remove("expanded");
     }
   });
@@ -109110,6 +109136,116 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   function compareSortNames(a, b) {
     return getSortKey(a).localeCompare(getSortKey(b), undefined, { numeric: true });
   }
+  // V778: each list tab (waypoints, routes, measurements, link) is sorted
+  // A-Z by default; the checkbox above A turns that off, and the list then
+  // keeps the user's own order, set by dragging. That order is stored on
+  // each item and folder as manualOrder, so it survives switching A-Z on
+  // and back off. Anything never placed by hand sorts A-Z after the rest.
+  function isAlphaSort(tab) {
+    try { return localStorage.getItem("mapapp:alphaSort:" + tab) !== "0"; } catch (e) { return true; }
+  }
+  function setAlphaSort(tab, on) {
+    try { localStorage.setItem("mapapp:alphaSort:" + tab, on ? "1" : "0"); } catch (e) {}
+  }
+  function listEntryCompare(tab) {
+    if (isAlphaSort(tab)) return (a, b) => compareSortNames(a.name, b.name);
+    return (a, b) => {
+      const ao = typeof a.manualOrder === "number" ? a.manualOrder : Infinity;
+      const bo = typeof b.manualOrder === "number" ? b.manualOrder : Infinity;
+      if (ao !== bo) return ao < bo ? -1 : 1;
+      return compareSortNames(a.name, b.name);
+    };
+  }
+  function listOrderStore(tab) {
+    if (tab === "waypoints") return { items: waypoints, folders: waypointFolders, save() { saveWaypoints(); saveWaypointFolders(); }, render() { renderList(); } };
+    if (tab === "routes") return { items: rides, folders: rideFolders, save() { saveRides(); saveRideFolders(); }, render() { renderRoutesList(); } };
+    if (tab === "measurements") return { items: measurements, folders: measurementFolders, save() { saveMeasurements(); saveMeasurementFolders(); }, render() { renderMeasurementsList(); } };
+    return { items: connections, folders: connectFolders, save() { saveConnections(); saveConnectFolders(); }, render() { renderLinkList(); } };
+  }
+  // Passed to setupDragToFolder as config.reorder: when A-Z is off, dropping
+  // an item between others places it there.
+  function listReorder(tab) {
+    return {
+      can(containerEl) {
+        if (isAlphaSort(tab) || !containerEl) return false;
+        if (!containerEl.classList.contains("panel-list") && !containerEl.classList.contains("folder-accordion-body")) return false;
+        if (tab === "waypoints") {
+          // Trip and itinerary folders keep their own order; a mirrored folder is only a view.
+          const acc = containerEl.closest(".folder-accordion");
+          if (acc) {
+            if (acc.dataset.mirror) return false;
+            const f = waypointFolders.find((x) => x.id === acc.dataset.folderId);
+            if (f && (f.isTrip || isItineraryContextFolder(f))) return false;
+          }
+        }
+        return true;
+      },
+      apply(orderedEls) {
+        const store = listOrderStore(tab);
+        const now = Date.now();
+        let i = 0;
+        orderedEls.forEach((el) => {
+          const obj = el.classList.contains("folder-accordion")
+            ? store.folders.find((f) => f.id === el.dataset.folderId)
+            : store.items.find((x) => x.id === el.dataset.id);
+          if (!obj) return;
+          if (obj.manualOrder !== i) {
+            obj.manualOrder = i;
+            if (typeof obj.updatedAt === "number") obj.updatedAt = now; // so sync carries the new order
+          }
+          i++;
+        });
+        store.save();
+        store.render();
+      },
+    };
+  }
+  // Builds a tab's A-Z index: the A-Z on/off checkbox, then the letters.
+  function setupAzPicker(pickerEl, tab, getEntries, rerender) {
+    if (!pickerEl) return;
+    pickerEl.innerHTML = '<button type="button" class="az-sort-toggle" role="checkbox" aria-label="Sort A to Z">' +
+        '<span class="az-sort-box">' + icon("check", 11) + "</span></button>" +
+      AZ_LETTERS.map((l) => '<button type="button" class="az-letter-btn" data-letter="' + l + '" title="Jump to ' + l + '">' + l + "</button>").join("");
+    pickerEl.querySelector(".az-sort-toggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = !isAlphaSort(tab);
+      setAlphaSort(tab, on);
+      rerender();
+      refreshAzPickerFor(pickerEl, tab, getEntries);
+      showToast(on ? "Sorted A to Z" : "Your own order: drag items by their grip to arrange them");
+    });
+    pickerEl.querySelectorAll(".az-letter-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!isAlphaSort(tab)) return;
+        const letter = btn.dataset.letter;
+        const target = getEntries().find((entry) => getIndexLetter(entry.name) === letter);
+        if (!target) return; // nothing starts with this letter
+        target.el.scrollIntoView({ block: "start", behavior: "smooth" });
+        btn.classList.add("active");
+        setTimeout(() => btn.classList.remove("active"), 500);
+      });
+    });
+    refreshAzPickerFor(pickerEl, tab, getEntries);
+  }
+  function refreshAzPickerFor(pickerEl, tab, getEntries) {
+    if (!pickerEl) return;
+    const alpha = isAlphaSort(tab);
+    pickerEl.classList.toggle("az-off", !alpha);
+    const toggle = pickerEl.querySelector(".az-sort-toggle");
+    if (toggle) {
+      toggle.classList.toggle("checked", alpha);
+      toggle.setAttribute("aria-checked", String(alpha));
+      toggle.title = alpha ? "Sorted A to Z. Tap to use your own order." : "Your own order. Tap to sort A to Z.";
+    }
+    const available = new Set(getEntries().map((entry) => getIndexLetter(entry.name)));
+    pickerEl.querySelectorAll(".az-letter-btn").forEach((btn) => {
+      const has = available.has(btn.dataset.letter);
+      btn.classList.toggle("no-match", !has);
+      btn.setAttribute("aria-disabled", String(!alpha || !has));
+    });
+  }
+
 
   // Only one folder is ever expanded among a given set of siblings (folders
   // sharing the same parent) at a time -- but expanding a nested folder
@@ -109575,7 +109711,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           // An itinerary's Day folders can be dragged to reorder them (and are
           // renumbered to match); they list in day order, ahead of any loose waypoints.
           const dayDraggable = folder.isItinerary && childFolders.length > 1;
-          const bodyEntries = childFolders.map((f) => ({ name: f.name, isFolder: true, dayNum: folder.isItinerary ? itineraryDayNumber(f, childFolders) : 0, sortKey: f.createdAt || 0,
+          const bodyEntries = childFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, isFolder: true, dayNum: folder.isItinerary ? itineraryDayNumber(f, childFolders) : 0, sortKey: f.createdAt || 0,
               html: dayDraggable
                 ? '<div class="itinerary-day-item" data-folder-id="' + f.id + '" data-parent-id="' + folder.id + '">' +
                     '<div class="itinerary-draggable-card-wrap">' + folderAccordionHtml(f, { dayGrip: true }) + "</div>" +
@@ -109583,7 +109719,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
                 : folderAccordionHtml(f, { folderGrip: true }) }))
             .concat(mirrorEntries(folder, mirrorMembers))
             .concat(regularItems.map((w) => ({
-              name: w.name, wpId: w.id,
+              name: w.name, manualOrder: w.manualOrder, wpId: w.id,
               sortKey: waypointSortKey(w),
               html: isItineraryFolder
                 ? '<div class="itinerary-draggable-item" data-waypoint-id="' + w.id + '">' +
@@ -109599,7 +109735,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
             .sort(
               folder.isTrip ? (a, b) => b.sortKey - a.sortKey
               : isItineraryFolder ? (a, b) => (a.isFolder !== b.isFolder ? (a.isFolder ? -1 : 1) : a.isFolder && folder.isItinerary ? a.dayNum - b.dayNum : a.sortKey - b.sortKey)
-              : (a, b) => compareSortNames(a.name, b.name)
+              : listEntryCompare("waypoints") // V778: A-Z, or the user's own order
             );
           const storyHtml = storyWps.map((w) => cardHtml(w)).join("");
           if (bodyEntries.length === 0 && storyWps.length === 0) {
@@ -109719,6 +109855,16 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   // starting there eligible for its own scroll handling in the first
   // place, and an explicit map.dragging.disable()/enable() pair for the
   // map specifically, independent of anything preventDefault() does.
+  // V778: the line that shows where a dragged item will land in a custom-order list.
+  function showReorderIndicator(slot) {
+    let line = document.getElementById("reorderIndicator");
+    if (!slot) { if (line) line.style.display = "none"; return; }
+    if (!line) { line = document.createElement("div"); line.id = "reorderIndicator"; line.className = "reorder-indicator"; document.body.appendChild(line); }
+    line.style.display = "block";
+    line.style.top = Math.round(slot.lineY) + "px";
+    line.style.left = Math.round(slot.left + 6) + "px";
+    line.style.width = Math.max(0, Math.round(slot.width - 12)) + "px";
+  }
   function setupDragToFolder(listEl, config) {
     // config: { itemSelector, getItemId, assignToFolder(itemId, folderId),
     //   handleSelector?, ownHandleSelector?, isValidDropTarget? }
@@ -109768,6 +109914,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         // The card itself follows the finger, translucent (as in itineraries), rather than a copy:
         // a copy placed outside the panel lost the panel's card styles and was nearly opaque.
         let armed = false, dragging = false, ghostEl = null, currentDropTarget = null, startScroll = listEl.scrollTop;
+        let currentReorder = null; // V778: { before } -- where the item lands when A-Z is off
         let autoScrollTimer = null, autoScrollDirection = 0, autoScrollSpeed = 0, lastPointerX = startX, lastPointerY = startY;
 
         // Re-run from both onMove (on actual pointer movement) and the
@@ -109795,7 +109942,14 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           ghostEl.style.visibility = "";
           // A mirrored folder is a view, not a place to file anything --
           // never offer it as a drop target.
-          const folderHeader = under ? under.closest(".folder-accordion-header:not([data-mirror])") : null;
+          let folderHeader = under ? under.closest(".folder-accordion-header:not([data-mirror])") : null;
+          // V778: with A-Z off, only the middle of a folder's header files
+          // the item into it; its top and bottom edges place it before or after.
+          const canReorder = !!(config.reorder && config.reorder.can(itemEl.parentElement));
+          if (folderHeader && canReorder) {
+            const hr = folderHeader.getBoundingClientRect();
+            if (y < hr.top + hr.height * 0.28 || y > hr.bottom - hr.height * 0.28) folderHeader = null;
+          }
           // An invalid target (a folder's own header, one of its descendants,
           // a geo folder, one of an itinerary's days) never highlights and
           // never accepts.
@@ -109803,6 +109957,23 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           if (currentDropTarget && currentDropTarget !== validHeader) currentDropTarget.classList.remove("drop-target-hover");
           if (validHeader) validHeader.classList.add("drop-target-hover");
           currentDropTarget = validHeader;
+          currentReorder = !validHeader && canReorder ? findReorderSlot(y) : null;
+          showReorderIndicator(currentReorder);
+        }
+        // V778: the gap nearest the pointer among the item's own siblings.
+        function findReorderSlot(y) {
+          const container = itemEl.parentElement;
+          const cr = container.getBoundingClientRect();
+          if (y < cr.top - 6 || y > cr.bottom + 6) return null;
+          const sibs = Array.from(container.children).filter((c) => c !== itemEl && c.matches(".card, .folder-accordion") && c.style.display !== "none" && c.offsetParent !== null);
+          if (!sibs.length) return null;
+          for (const sib of sibs) {
+            const ref = sib.classList.contains("folder-accordion") ? (sib.querySelector(":scope > .folder-accordion-header") || sib) : sib;
+            const r = ref.getBoundingClientRect();
+            if (y < r.top + r.height / 2) return { before: sib, lineY: sib.getBoundingClientRect().top - 4, left: cr.left, width: cr.width };
+          }
+          const last = sibs[sibs.length - 1].getBoundingClientRect();
+          return { before: null, lineY: last.bottom + 2, left: cr.left, width: cr.width };
         }
 
         function stopAutoScroll() {
@@ -109853,6 +110024,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           document.body.classList.remove("dragging-active");
           ghostEl = null;
           if (currentDropTarget) { currentDropTarget.classList.remove("drop-target-hover"); currentDropTarget = null; }
+          currentReorder = null; showReorderIndicator(null);
           try { map.dragging.enable(); } catch (err) { /* must not block the rest of cleanup, or onUp's subsequent assignToFolder call */ }
         }
 
@@ -109903,8 +110075,16 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
         function onUp(upEvent) {
           if (upEvent.pointerId !== pointerId) return;
           const droppedOn = currentDropTarget;
+          const reorderSlot = currentReorder;
           cleanup();
           if (dragging && droppedOn) config.assignToFolder(itemId, droppedOn.dataset.id);
+          else if (dragging && reorderSlot && config.reorder) {
+            // V778: the item's siblings (hidden ones included, so their places hold), with the item put in the gap.
+            const sibs = Array.from(itemEl.parentElement.children).filter((c) => c !== itemEl && c.matches(".card, .folder-accordion"));
+            const at = reorderSlot.before ? sibs.indexOf(reorderSlot.before) : sibs.length;
+            sibs.splice(at < 0 ? sibs.length : at, 0, itemEl);
+            config.reorder.apply(sibs);
+          }
         }
         function onCancel(cancelEvent) {
           if (cancelEvent.pointerId !== pointerId) return;
@@ -114199,9 +114379,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const totalCount = countRoutesInFolder(folder.id);
     const bodyHtml = expanded
       ? (() => {
-          const bodyEntries = childFolders.map((f) => ({ name: f.name, html: routeFolderAccordionHtml(f) }))
-            .concat(items.map((r) => ({ name: r.name, html: rideCardHtml(r) })))
-            .sort((a, b) => compareSortNames(a.name, b.name));
+          const bodyEntries = childFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: routeFolderAccordionHtml(f) }))
+            .concat(items.map((r) => ({ name: r.name, manualOrder: r.manualOrder, html: rideCardHtml(r) })))
+            .sort(listEntryCompare("routes"));
           return bodyEntries.length === 0
             ? '<div class="folder-accordion-empty">Empty — no routes or subfolders yet.</div>'
             : bodyEntries.map((e) => e.html).join("");
@@ -114364,9 +114544,9 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const totalCount = countMeasurementsInFolder(folder.id);
     const bodyHtml = expanded
       ? (() => {
-          const bodyEntries = childFolders.map((f) => ({ name: f.name, html: measurementFolderAccordionHtml(f) }))
-            .concat(items.map((m) => ({ name: m.name, html: measurementCardHtml(m) })))
-            .sort((a, b) => compareSortNames(a.name, b.name));
+          const bodyEntries = childFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: measurementFolderAccordionHtml(f) }))
+            .concat(items.map((m) => ({ name: m.name, manualOrder: m.manualOrder, html: measurementCardHtml(m) })))
+            .sort(listEntryCompare("measurements"));
           return bodyEntries.length === 0
             ? '<div class="folder-accordion-empty">Empty — no measurements or subfolders yet.</div>'
             : bodyEntries.map((e) => e.html).join("");
@@ -114452,14 +114632,15 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     const ungrouped = regionWaypoints.filter((w) => !w.folderId);
     const editingFolder = editingFolderId ? regionFolders.find((f) => f.id === editingFolderId) : null;
     const restFolders = regionFolders.filter((f) => !f.parentFolderId && f.id !== editingFolderId);
-    const restEntries = restFolders.map((f) => ({ name: f.name, html: folderAccordionHtml(f, { folderGrip: true }) }))
-      .concat(ungrouped.map((w) => ({ name: w.name, html: cardHtml(w) })))
-      .sort((a, b) => compareSortNames(a.name, b.name));
+    const restEntries = restFolders.map((f) => ({ name: f.name, manualOrder: f.manualOrder, html: folderAccordionHtml(f, { folderGrip: true }) }))
+      .concat(ungrouped.map((w) => ({ name: w.name, manualOrder: w.manualOrder, html: cardHtml(w) })))
+      .sort(listEntryCompare("waypoints"));
     const entries = editingFolder ? [{ name: editingFolder.name, html: folderAccordionHtml(editingFolder, { folderGrip: true }) }].concat(restEntries) : restEntries;
     panelList.innerHTML = entries.map((e) => e.html).join("");
     bindCardEvents();
     bindFolderAccordionEvents();
     setupDragToFolder(panelList, {
+      reorder: listReorder("waypoints"),
       itemSelector: ".card:not(.story-card)", // AI-generated story entries stay tied to their own Trip folder, not draggable elsewhere
       getItemId: (el) => el.dataset.id,
       assignToFolder: (waypointId, folderId) => {
@@ -114490,6 +114671,7 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     // refused again on arrival as a backstop. (V704: itineraries are
     // movable and valid targets too.)
     setupDragToFolder(panelList, {
+      reorder: listReorder("waypoints"),
       itemSelector: ".folder-accordion",
       handleSelector: ".folder-header-grip",
       ownHandleSelector: ":scope > .folder-accordion-header",
@@ -114764,11 +114946,10 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
           // comes from the data attribute instead.
           const name = folder ? folder.name : (el.dataset.mirror ? el.dataset.mirrorName : null);
           if (!name) return;
+          entries.push({ name, el }); // V778: an open folder's own name counts too
           if (el.classList.contains("expanded")) {
             const body = Array.from(el.children).find((c) => c.classList.contains("folder-accordion-body"));
             if (body) walk(body);
-          } else {
-            entries.push({ name, el });
           }
         }
       });
@@ -114780,31 +114961,10 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
   // Jumps to the first (alphabetically, matching the sort above) waypoint
   // starting with the tapped letter — same model as the iOS Contacts index:
   // scrolls the existing list into view rather than hiding everything else.
-  function renderAzPicker() {
-    azPicker.innerHTML = AZ_LETTERS.map((l) =>
-      '<button type="button" class="az-letter-btn" data-letter="' + l + '" title="Jump to ' + l + '">' + l + "</button>"
-    ).join("");
-    azPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const letter = btn.dataset.letter;
-        const target = getAzVisibleEntries().find((entry) => getIndexLetter(entry.name) === letter);
-        if (!target) return; // no waypoint or folder for this letter
-        target.el.scrollIntoView({ block: "start", behavior: "smooth" });
-        btn.classList.add("active");
-        setTimeout(() => btn.classList.remove("active"), 500);
-      });
-    });
-    refreshAzPickerAvailability();
-  }
-  // Dims letters with no current waypoints, so it's clear before tapping
-  // whether anything will happen — recomputed whenever the list changes.
-  function refreshAzPickerAvailability() {
-    const available = new Set(getAzVisibleEntries().map((entry) => getIndexLetter(entry.name)));
-    azPicker.querySelectorAll(".az-letter-btn").forEach((btn) => {
-      btn.classList.toggle("no-match", !available.has(btn.dataset.letter)); btn.setAttribute("aria-disabled", String(!available.has(btn.dataset.letter)));
-    });
-  }
+  function renderAzPicker() { setupAzPicker(azPicker, "waypoints", getAzVisibleEntries, () => renderList()); }
+  // Dims letters with no current folder or waypoint, so it's clear before
+  // tapping whether anything will happen -- recomputed whenever the list changes.
+  function refreshAzPickerAvailability() { refreshAzPickerFor(azPicker, "waypoints", getAzVisibleEntries); }
   renderAzPicker();
 
   // Standard YIQ perceived-brightness approximation -- picks a light or
