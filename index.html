@@ -2769,7 +2769,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     opacity:.9; animation:wp-pulse 1.6s ease-out infinite;}
   @keyframes wp-drop{0%{transform:translateY(-14px); opacity:0;} 100%{transform:translateY(0); opacity:1;}}
   @keyframes wp-pulse{0%{transform:scale(.5); opacity:.9;} 100%{transform:scale(2.4); opacity:0;}}
-  .zoom-slider-control{position:absolute; right:10px; bottom:var(--map-ctl-bottom); z-index:22; background:rgba(15,23,42,.9);
+  .zoom-slider-control{position:absolute; right:10px; bottom:var(--map-ctl-bottom); z-index:11; background:rgba(15,23,42,.9);
     border-radius:10px; padding:0 4px; height:34px; box-sizing:border-box; display:flex; align-items:center; gap:2px;
     box-shadow:0 1px 5px rgba(0,0,0,.4); border:1px solid rgba(148,163,184,.25);}
   .zoom-unified-btn{flex-shrink:0; width:30px; height:30px; border-radius:7px; background:none; border:none;
@@ -85011,7 +85011,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "772";
+  const APP_VERSION = "773";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
