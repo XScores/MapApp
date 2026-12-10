@@ -847,9 +847,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .topbar{gap:3px; justify-content:center;}
     .search-wrap{flex:0 0 44px; max-width:44px; position:relative;}
     .search-box{width:44px; height:44px; padding:0; justify-content:center; overflow:hidden; cursor:pointer;}
-    .search-wrap:not(.expanded) .search-box input, .search-wrap:not(.expanded) .search-box textarea,
+    .search-wrap:not(.expanded) .search-box input,
     .search-wrap:not(.expanded) .search-box #searchSpinner,
     .search-wrap:not(.expanded) .search-box #searchClearBtn{display:none !important;}
+    /* V775: the textarea stays rendered (not display:none) when collapsed,
+       so iOS will open the keyboard for focus() -- a display:none input
+       was hidden when the tap started, so iOS refused the keyboard even
+       for a synchronous focus(). It is invisible and zero-size inside
+       the clipped 44px icon box. */
+    .search-wrap:not(.expanded) .search-box textarea{position:absolute; width:0; height:0; padding:0; margin:0; border:0; opacity:0; pointer-events:none; overflow:hidden;}
     .search-wrap.expanded{position:fixed; top:calc(76px + env(safe-area-inset-top)); left:14px; right:14px; max-width:none; flex:0 0 auto; z-index:27;}
     .search-wrap.expanded .search-box{width:auto; height:auto; padding:10px 12px; justify-content:flex-start; overflow:visible; cursor:auto;}
     .search-wrap.expanded .search-collapse-btn{display:flex;}
@@ -85011,7 +85017,7 @@ return maplibregl$1;
   /*  embedded as base64 started running into its ~5-10MB cap.         */
   /* ================================================================ */
 
-  const APP_VERSION = "774";
+  const APP_VERSION = "776";
   const STORAGE_KEY = "waypoint-saver:waypoints";
   const SETTINGS_KEY = "waypoint-saver:settings";
   const RIDES_KEY = "waypoint-saver:rides";
@@ -106265,7 +106271,24 @@ const GEO_ADMIN1 = [{"c":"CA","n":"Alberta","b":[-120.001,48.9925,-109.9993,60.0
     searchSpinner.style.display = "none";
   });
   searchBox.addEventListener("click", (e) => {
+    // V776: always stop the click here, so it never reaches the
+    // document handler that collapses the search on an outside tap.
+    e.stopPropagation();
     if (window.matchMedia("(max-width:600px)").matches && !searchWrap.classList.contains("expanded")) {
+      searchWrap.classList.add("expanded");
+      searchInput.focus();
+    }
+  });
+  // V775: focus in the touch gesture too -- on iOS touchend is the most
+  // reliable gesture for opening the keyboard, and the click handler
+  // alone did not open it (V774). If touchend already expanded it, the
+  // click handler above is a no-op (already expanded).
+  searchBox.addEventListener("touchend", (e) => {
+    if (window.matchMedia("(max-width:600px)").matches && !searchWrap.classList.contains("expanded")) {
+      // V776: preventDefault suppresses the synthesized click, which
+      // would otherwise land outside the moved search bar and make
+      // the document handler collapse it again.
+      e.preventDefault();
       e.stopPropagation();
       searchWrap.classList.add("expanded");
       searchInput.focus();
